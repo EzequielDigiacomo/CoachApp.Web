@@ -615,9 +615,16 @@ export interface EjercicioCatalogoDto {
   id: string
   nombre: string
   categoria: string | null
+  categoriaId?: number | null
   musculos: string | null
   equipamiento: string | null
   imagenUrl: string | null
+}
+
+export interface GrupoMuscularDto {
+  id: number
+  nombre: string
+  nombreOriginal: string
 }
 
 export interface RegistroCargaDto {

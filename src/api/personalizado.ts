@@ -1,6 +1,7 @@
 import { api } from './cliente'
 import type {
   EjercicioCatalogoDto,
+  GrupoMuscularDto,
   MiPlanPersonalizadoDto,
   PlanAsignacionDto,
   PlanDiaDto,
@@ -65,10 +66,22 @@ export const personalizadoApi = {
       {},
     ),
 
-  buscarEjercicios: (q?: string, signal?: AbortSignal) => {
-    const query = q?.trim() ? `?q=${encodeURIComponent(q.trim())}` : ''
-    return api.get<EjercicioCatalogoDto[]>(`/api/personalizado/ejercicios${query}`, {
-      signal,
+  listarGrupos: (signal?: AbortSignal) =>
+    api.get<GrupoMuscularDto[]>('/api/personalizado/ejercicios/grupos', { signal }),
+
+  buscarEjercicios: (
+    params?: { q?: string; grupo?: number; signal?: AbortSignal },
+  ) => {
+    const qs = new URLSearchParams()
+    if (params?.q?.trim()) {
+      qs.set('q', params.q.trim())
+    }
+    if (params?.grupo != null) {
+      qs.set('grupo', String(params.grupo))
+    }
+    const sufijo = qs.toString() ? `?${qs}` : ''
+    return api.get<EjercicioCatalogoDto[]>(`/api/personalizado/ejercicios${sufijo}`, {
+      signal: params?.signal,
     })
   },
 

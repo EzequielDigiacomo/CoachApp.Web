@@ -13,6 +13,7 @@ import { personalizadoApi } from '../api/personalizado'
 import type {
   AtletaDto,
   EjercicioCatalogoDto,
+  GrupoMuscularDto,
   PlanPersonalizadoDetalleDto,
 } from '../tipos/api'
 import { MarcoPagina } from '../ui/MarcoPagina'
@@ -28,6 +29,8 @@ export function PlanPersonalizadoDetallePage() {
   const [atletaId, setAtletaId] = useState('')
   const [diaParaEjercicio, setDiaParaEjercicio] = useState<number | null>(null)
   const [busqueda, setBusqueda] = useState('')
+  const [grupos, setGrupos] = useState<GrupoMuscularDto[]>([])
+  const [grupoActivo, setGrupoActivo] = useState<number | null>(null)
   const [resultados, setResultados] = useState<EjercicioCatalogoDto[]>([])
   const [nombreManual, setNombreManual] = useState('')
   const [series, setSeries] = useState('3')
@@ -94,11 +97,58 @@ export function PlanPersonalizadoDetallePage() {
     }
   }
 
+  useEffect(() => {
+    if (diaParaEjercicio == null) {
+      return
+    }
+
+    let cancelado = false
+    void (async () => {
+      try {
+        const lista = await personalizadoApi.listarGrupos()
+        if (!cancelado) {
+          setGrupos(lista)
+        }
+      } catch {
+        if (!cancelado) {
+          setGrupos([])
+        }
+      }
+    })()
+
+    return () => {
+      cancelado = true
+    }
+  }, [diaParaEjercicio])
+
+  async function cargarPorGrupo(grupoId: number) {
+    setGrupoActivo(grupoId)
+    setOcupado(true)
+    setError(null)
+    try {
+      setResultados(
+        await personalizadoApi.buscarEjercicios({
+          grupo: grupoId,
+          q: busqueda.trim() || undefined,
+        }),
+      )
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'No se pudo cargar el grupo.')
+    } finally {
+      setOcupado(false)
+    }
+  }
+
   async function buscarEjercicios() {
     setOcupado(true)
     setError(null)
     try {
-      setResultados(await personalizadoApi.buscarEjercicios(busqueda))
+      setResultados(
+        await personalizadoApi.buscarEjercicios({
+          q: busqueda,
+          grupo: grupoActivo ?? undefined,
+        }),
+      )
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'No se pudo buscar ejercicios.')
     } finally {
@@ -127,6 +177,7 @@ export function PlanPersonalizadoDetallePage() {
       setNombreManual('')
       setResultados([])
       setBusqueda('')
+      setGrupoActivo(null)
       setDiaParaEjercicio(null)
       await cargar()
     } catch (e) {
@@ -228,6 +279,22 @@ export function PlanPersonalizadoDetallePage() {
       {diaParaEjercicio != null && (
         <Block strong inset className="space-y-3">
           <h3 className="text-[15px] font-semibold">Agregar ejercicio</h3>
+
+          <p className="sutil text-[13px]">Grupo muscular</p>
+          <div className="flex flex-wrap gap-2">
+            {grupos.map((g) => (
+              <Button
+                key={g.id}
+                small
+                tonal={grupoActivo !== g.id}
+                onClick={() => void cargarPorGrupo(g.id)}
+                disabled={ocupado}
+              >
+                {g.nombre}
+              </Button>
+            ))}
+          </div>
+
           <List strong inset>
             <ListInput
               label="Buscar en catálogo (wger)"
@@ -266,16 +333,37 @@ export function PlanPersonalizadoDetallePage() {
             >
               Agregar manual
             </Button>
-            <Button tonal onClick={() => setDiaParaEjercicio(null)}>
+            <Button
+              tonal
+              onClick={() => {
+                setDiaParaEjercicio(null)
+                setGrupoActivo(null)
+                setResultados([])
+              }}
+            >
               Cancelar
             </Button>
           </div>
+
+          {grupoActivo != null && (
+            <p className="sutil text-[13px]">
+              {grupos.find((g) => g.id === grupoActivo)?.nombre ?? 'Grupo'}
+              {ocupado ? ' · cargando…' : ` · ${resultados.length} ejercicios`}
+            </p>
+          )}
+
           <List strong inset>
+            {resultados.length === 0 && grupoActivo != null && !ocupado && (
+              <ListItem title="Sin ejercicios en este grupo." />
+            )}
             {resultados.map((r) => (
               <ListItem
                 key={r.id}
                 title={r.nombre}
-                text={[r.musculos, r.equipamiento].filter(Boolean).join(' · ') || undefined}
+                text={
+                  [r.categoria, r.musculos, r.equipamiento].filter(Boolean).join(' · ') ||
+                  undefined
+                }
                 after={
                   <Button small onClick={() => void agregarEjercicio(r)}>
                     Usar
