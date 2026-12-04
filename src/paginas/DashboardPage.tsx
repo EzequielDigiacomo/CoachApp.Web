@@ -1,124 +1,217 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { anotacionesApi } from '../api/anotaciones'
 import { api, mensajeApi } from '../api/cliente'
 import { clavesConsulta } from '../api/clavesConsulta'
 import { useAuth } from '../auth/contextoAuth'
+import { etiquetaModulo } from '../auth/moduloActivo'
 import { IconoDashboard, type IdIconoDashboard } from '../componentes/IconosDashboard'
-import { esStaff, type AvisoDto } from '../tipos/api'
+import {
+  esStaff,
+  esSuperAdmin,
+  MODULO_DEPORTIVO,
+  MODULO_PERSONALIZADO,
+  type AvisoDto,
+  type ModuloApp,
+} from '../tipos/api'
 
 interface CardModulo {
   to: string
   titulo: string
   descripcion: string
   icono: IdIconoDashboard
-  /** Resalta Atletas un poco mas que el resto. */
   enfasis?: boolean
 }
 
 /** Home con cards: el entrenador y el atleta eligen el modulo desde aca. */
 export function DashboardPage() {
-  const { sesion } = useAuth()
+  const { sesion, moduloActivo, setModuloActivo } = useAuth()
   const staff = esStaff(sesion?.usuario.rol)
+  const superAdmin = esSuperAdmin(sesion?.usuario.rol)
   const nombre = sesion?.usuario.nombre ?? ''
 
-  const cards: CardModulo[] = staff
-    ? [
-        {
-          to: '/entrenamientos',
-          titulo: 'Entrenamientos',
-          descripcion: 'Sesiones, asistencia y trabajos.',
-          icono: 'entrenamientos',
-        },
-        {
-          to: '/controles',
-          titulo: 'Controles',
-          descripcion: 'Gim, tierra y agua por atleta.',
-          icono: 'controles',
-        },
-        {
-          to: '/atletas',
-          titulo: 'Atletas',
-          descripcion: 'Ficha e historial de cada uno.',
-          icono: 'atletas',
-          enfasis: true,
-        },
-        {
-          to: '/colores',
-          titulo: 'Colores atletas',
-          descripcion: 'Colores para reconocerlos.',
-          icono: 'colores',
-        },
-        {
-          to: '/equipos',
-          titulo: 'K2 / K4',
-          descripcion: 'Botes de equipo.',
-          icono: 'equipos',
-        },
-        {
-          to: '/cuentas',
-          titulo: 'Cuentas',
-          descripcion: 'Usuarios y accesos.',
-          icono: 'cuentas',
-        },
-        {
-          to: '/avisos',
-          titulo: 'Avisos',
-          descripcion: 'Mensajes y links para atletas.',
-          icono: 'avisos',
-        },
-        {
-          to: '/anotacion-atleta',
-          titulo: 'Anotación atleta',
-          descripcion: 'Lo que escribieron los atletas.',
-          icono: 'anotacionAtleta',
-        },
-        {
-          to: '/sensaciones',
-          titulo: 'Sensaciones',
-          descripcion: 'Cómo se sintieron.',
-          icono: 'sensaciones',
-        },
-        {
-          to: '/garmin',
-          titulo: 'GarCalendar',
-          descripcion: 'Calendario Garmin.',
-          icono: 'garmin',
-        },
-      ]
-    : [
-        {
-          to: '/entrenamientos',
-          titulo: 'Entrenamientos',
-          descripcion: 'Tus sesiones y trabajos.',
-          icono: 'entrenamientos',
-        },
-        {
-          to: '/controles',
-          titulo: 'Controles',
-          descripcion: 'Tus controles de gim, tierra y agua.',
-          icono: 'controles',
-        },
-        {
-          to: '/anotacion',
-          titulo: 'Anotación',
-          descripcion: 'Escribile al entrenador.',
-          icono: 'anotaciones',
-        },
-        {
-          to: '/sensaciones',
-          titulo: 'Sensaciones',
-          descripcion: 'Cómo te sentiste.',
-          icono: 'sensaciones',
-        },
-        {
-          to: '/garmin',
-          titulo: 'GarCalendar',
-          descripcion: 'Calendario Garmin.',
-          icono: 'garmin',
-        },
-      ]
+  const cardsDeportivo: CardModulo[] = useMemo(
+    () =>
+      staff
+        ? [
+            {
+              to: '/entrenamientos',
+              titulo: 'Entrenamientos',
+              descripcion: 'Sesiones, asistencia y trabajos.',
+              icono: 'entrenamientos',
+            },
+            {
+              to: '/controles',
+              titulo: 'Controles',
+              descripcion: 'Gim, tierra y agua por atleta.',
+              icono: 'controles',
+            },
+            {
+              to: '/atletas',
+              titulo: 'Atletas',
+              descripcion: 'Ficha e historial de cada uno.',
+              icono: 'atletas',
+              enfasis: true,
+            },
+            {
+              to: '/colores',
+              titulo: 'Colores atletas',
+              descripcion: 'Colores para reconocerlos.',
+              icono: 'colores',
+            },
+            {
+              to: '/equipos',
+              titulo: 'K2 / K4',
+              descripcion: 'Botes de equipo.',
+              icono: 'equipos',
+            },
+            {
+              to: '/cuentas',
+              titulo: 'Cuentas',
+              descripcion: 'Usuarios y accesos.',
+              icono: 'cuentas',
+            },
+            {
+              to: '/avisos',
+              titulo: 'Avisos',
+              descripcion: 'Mensajes y links para atletas.',
+              icono: 'avisos',
+            },
+            {
+              to: '/anotacion-atleta',
+              titulo: 'Anotación atleta',
+              descripcion: 'Lo que escribieron los atletas.',
+              icono: 'anotacionAtleta',
+            },
+            {
+              to: '/sensaciones',
+              titulo: 'Sensaciones',
+              descripcion: 'Cómo se sintieron.',
+              icono: 'sensaciones',
+            },
+            {
+              to: '/garmin',
+              titulo: 'GarCalendar',
+              descripcion: 'Calendario Garmin.',
+              icono: 'garmin',
+            },
+          ]
+        : [
+            {
+              to: '/entrenamientos',
+              titulo: 'Entrenamientos',
+              descripcion: 'Tus sesiones y trabajos.',
+              icono: 'entrenamientos',
+            },
+            {
+              to: '/controles',
+              titulo: 'Controles',
+              descripcion: 'Tus controles de gim, tierra y agua.',
+              icono: 'controles',
+            },
+            {
+              to: '/anotacion',
+              titulo: 'Anotación',
+              descripcion: 'Escribile al entrenador.',
+              icono: 'anotaciones',
+            },
+            {
+              to: '/sensaciones',
+              titulo: 'Sensaciones',
+              descripcion: 'Cómo te sentiste.',
+              icono: 'sensaciones',
+            },
+            {
+              to: '/garmin',
+              titulo: 'GarCalendar',
+              descripcion: 'Calendario Garmin.',
+              icono: 'garmin',
+            },
+          ],
+    [staff],
+  )
+
+  const cardsPersonalizado: CardModulo[] = useMemo(
+    () =>
+      staff
+        ? [
+            {
+              to: '/personalizado/planes',
+              titulo: 'Planes',
+              descripcion: 'Rutinas personalizadas de gimnasio.',
+              icono: 'planes',
+              enfasis: true,
+            },
+            {
+              to: '/atletas',
+              titulo: 'Atletas',
+              descripcion: 'Clientes y fichas.',
+              icono: 'atletas',
+            },
+            {
+              to: '/cuentas',
+              titulo: 'Cuentas',
+              descripcion: 'Usuarios y accesos.',
+              icono: 'cuentas',
+            },
+          ]
+        : [
+            {
+              to: '/personalizado/mi-plan',
+              titulo: 'Mi plan',
+              descripcion: 'Tu rutina y cargas de kg.',
+              icono: 'planes',
+              enfasis: true,
+            },
+          ],
+    [staff],
+  )
+
+  function elegirModulo(modulo: ModuloApp) {
+    setModuloActivo(modulo)
+  }
+
+  if (superAdmin && moduloActivo == null) {
+    return (
+      <div className="dashboard">
+        <header className="dashboard-cabecera">
+          <div className="dashboard-saludo">
+            <p className="dashboard-eyebrow">CoachApp</p>
+            <h1>Hola{nombre ? `, ${nombre}` : ''}</h1>
+            <p className="sutil">Elegí el módulo para trabajar.</p>
+          </div>
+        </header>
+        <div className="dashboard-grilla">
+          <button
+            type="button"
+            className="dashboard-card dashboard-card-enfasis"
+            onClick={() => elegirModulo(MODULO_DEPORTIVO)}
+          >
+            <IconoDashboard id="entrenamientos" />
+            <div className="dashboard-card-texto">
+              <strong>Entrenamiento Deportivo</strong>
+              <span className="sutil">Canotaje: sesiones, controles, Garmin.</span>
+            </div>
+          </button>
+          <button
+            type="button"
+            className="dashboard-card dashboard-card-enfasis"
+            onClick={() => elegirModulo(MODULO_PERSONALIZADO)}
+          >
+            <IconoDashboard id="planes" />
+            <div className="dashboard-card-texto">
+              <strong>Entrenamientos Personalizados</strong>
+              <span className="sutil">Planes de gym, ejercicios y cargas.</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  const cards =
+    moduloActivo === MODULO_PERSONALIZADO ? cardsPersonalizado : cardsDeportivo
 
   return (
     <div className="dashboard">
@@ -126,13 +219,24 @@ export function DashboardPage() {
         <div className="dashboard-saludo">
           <p className="dashboard-eyebrow">CoachApp</p>
           <h1>Hola{nombre ? `, ${nombre}` : ''}</h1>
-          <p className="sutil">Elegí un módulo para empezar.</p>
+          <p className="sutil">
+            {etiquetaModulo(moduloActivo ?? MODULO_DEPORTIVO)}. Elegí una sección.
+          </p>
+          {superAdmin && (
+            <button
+              type="button"
+              className="enlace-texto"
+              onClick={() => setModuloActivo(null)}
+            >
+              Cambiar de módulo
+            </button>
+          )}
         </div>
-        <BloqueAvisos esStaff={staff} />
+        {moduloActivo === MODULO_DEPORTIVO && <BloqueAvisos esStaff={staff} />}
       </header>
 
       <div className="dashboard-grilla">
-        {staff && <CardAnotacionRapida />}
+        {staff && moduloActivo === MODULO_DEPORTIVO && <CardAnotacionRapida />}
 
         {cards.map((card) => (
           <Card key={card.to} card={card} />
@@ -158,7 +262,6 @@ function Card({ card }: { card: CardModulo }) {
   )
 }
 
-/** Ultimos avisos activos, a la derecha del saludo. */
 function BloqueAvisos({ esStaff }: { esStaff: boolean }) {
   const avisosQuery = useQuery({
     queryKey: clavesConsulta.avisos,
@@ -198,7 +301,6 @@ function BloqueAvisos({ esStaff }: { esStaff: boolean }) {
   )
 }
 
-/** Anotaciones arriba: ir a la lista a la izquierda, nota rapida a la derecha. */
 function CardAnotacionRapida() {
   const [texto, setTexto] = useState('')
   const [error, setError] = useState<string | null>(null)

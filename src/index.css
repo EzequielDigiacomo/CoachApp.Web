@@ -308,6 +308,14 @@ h2 {
   align-items: stretch;
 }
 
+button.dashboard-card {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
 .dashboard-card {
   position: relative;
   display: grid;

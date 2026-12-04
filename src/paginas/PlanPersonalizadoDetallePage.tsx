@@ -1,0 +1,333 @@
+import {
+  Block,
+  Button,
+  List,
+  ListInput,
+  ListItem,
+  Preloader,
+} from 'konsta/react'
+import { useCallback, useEffect, useState } from 'react'
+import { useParams } from 'react-router-dom'
+import { api, ApiError } from '../api/cliente'
+import { personalizadoApi } from '../api/personalizado'
+import type {
+  AtletaDto,
+  EjercicioCatalogoDto,
+  PlanPersonalizadoDetalleDto,
+} from '../tipos/api'
+import { MarcoPagina } from '../ui/MarcoPagina'
+
+export function PlanPersonalizadoDetallePage() {
+  const { id } = useParams()
+  const planId = Number(id)
+  const [plan, setPlan] = useState<PlanPersonalizadoDetalleDto | null>(null)
+  const [atletas, setAtletas] = useState<AtletaDto[]>([])
+  const [cargando, setCargando] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [etiquetaDia, setEtiquetaDia] = useState('')
+  const [atletaId, setAtletaId] = useState('')
+  const [diaParaEjercicio, setDiaParaEjercicio] = useState<number | null>(null)
+  const [busqueda, setBusqueda] = useState('')
+  const [resultados, setResultados] = useState<EjercicioCatalogoDto[]>([])
+  const [nombreManual, setNombreManual] = useState('')
+  const [series, setSeries] = useState('3')
+  const [reps, setReps] = useState('10')
+  const [ocupado, setOcupado] = useState(false)
+
+  const cargar = useCallback(async () => {
+    if (!Number.isFinite(planId)) {
+      return
+    }
+    setCargando(true)
+    setError(null)
+    try {
+      const [detalle, listaAtletas] = await Promise.all([
+        personalizadoApi.obtenerPlan(planId),
+        api.get<AtletaDto[]>('/api/atletas'),
+      ])
+      setPlan(detalle)
+      setAtletas(listaAtletas.filter((a) => a.activo))
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'No se pudo cargar el plan.')
+    } finally {
+      setCargando(false)
+    }
+  }, [planId])
+
+  useEffect(() => {
+    void cargar()
+  }, [cargar])
+
+  async function agregarDia() {
+    if (!etiquetaDia.trim()) {
+      return
+    }
+    setOcupado(true)
+    setError(null)
+    try {
+      await personalizadoApi.crearDia(planId, { etiqueta: etiquetaDia.trim() })
+      setEtiquetaDia('')
+      await cargar()
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'No se pudo agregar el día.')
+    } finally {
+      setOcupado(false)
+    }
+  }
+
+  async function asignar() {
+    const idAtleta = Number(atletaId)
+    if (!Number.isFinite(idAtleta)) {
+      setError('Elegí un atleta.')
+      return
+    }
+    setOcupado(true)
+    setError(null)
+    try {
+      await personalizadoApi.asignar(planId, idAtleta)
+      setAtletaId('')
+      await cargar()
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'No se pudo asignar.')
+    } finally {
+      setOcupado(false)
+    }
+  }
+
+  async function buscarEjercicios() {
+    setOcupado(true)
+    setError(null)
+    try {
+      setResultados(await personalizadoApi.buscarEjercicios(busqueda))
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'No se pudo buscar ejercicios.')
+    } finally {
+      setOcupado(false)
+    }
+  }
+
+  async function agregarEjercicio(opcion?: EjercicioCatalogoDto) {
+    if (diaParaEjercicio == null) {
+      return
+    }
+    const nombre = opcion?.nombre ?? nombreManual.trim()
+    if (!nombre) {
+      setError('Indicá un nombre de ejercicio.')
+      return
+    }
+    setOcupado(true)
+    setError(null)
+    try {
+      await personalizadoApi.crearEjercicio(diaParaEjercicio, {
+        ejercicioExternoId: opcion?.id ?? null,
+        nombre,
+        seriesObjetivo: Number(series) || 3,
+        repsObjetivo: reps.trim() || null,
+      })
+      setNombreManual('')
+      setResultados([])
+      setBusqueda('')
+      setDiaParaEjercicio(null)
+      await cargar()
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'No se pudo agregar el ejercicio.')
+    } finally {
+      setOcupado(false)
+    }
+  }
+
+  if (cargando) {
+    return (
+      <MarcoPagina titulo="Plan" atras="/personalizado/planes">
+        <Block className="flex justify-center py-8">
+          <Preloader />
+        </Block>
+      </MarcoPagina>
+    )
+  }
+
+  if (!plan) {
+    return (
+      <MarcoPagina titulo="Plan" atras="/personalizado/planes">
+        <Block>
+          <p className="error">{error ?? 'Plan no encontrado.'}</p>
+        </Block>
+      </MarcoPagina>
+    )
+  }
+
+  return (
+    <MarcoPagina
+      titulo={plan.nombre}
+      subtitulo={plan.notas ?? 'Detalle del plan personalizado'}
+      atras="/personalizado/planes"
+    >
+      {error && (
+        <Block>
+          <p className="error">{error}</p>
+        </Block>
+      )}
+
+      <Block strong inset className="space-y-3">
+        <h3 className="text-[15px] font-semibold">Días</h3>
+        <List strong inset>
+          <ListInput
+            label="Etiqueta del día"
+            type="text"
+            placeholder="Día A"
+            value={etiquetaDia}
+            onChange={(e) => setEtiquetaDia((e.target as HTMLInputElement).value)}
+          />
+        </List>
+        <Button onClick={() => void agregarDia()} disabled={ocupado || !etiquetaDia.trim()}>
+          Agregar día
+        </Button>
+      </Block>
+
+      {plan.dias.map((dia) => (
+        <Block key={dia.id} strong inset className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <strong>{dia.etiqueta}</strong>
+            <Button small onClick={() => setDiaParaEjercicio(dia.id)}>
+              + Ejercicio
+            </Button>
+          </div>
+          <List strong inset>
+            {dia.ejercicios.length === 0 && (
+              <ListItem title="Sin ejercicios" text="Agregá uno desde el catálogo o a mano." />
+            )}
+            {dia.ejercicios.map((ej) => (
+              <ListItem
+                key={ej.id}
+                title={ej.nombre}
+                text={`${ej.seriesObjetivo} × ${ej.repsObjetivo ?? '—'} reps`}
+                after={
+                  <Button
+                    small
+                    tonal
+                    onClick={() =>
+                      void personalizadoApi.eliminarEjercicio(ej.id).then(cargar)
+                    }
+                  >
+                    Quitar
+                  </Button>
+                }
+              />
+            ))}
+          </List>
+          <Button
+            small
+            tonal
+            onClick={() => void personalizadoApi.eliminarDia(dia.id).then(cargar)}
+          >
+            Eliminar día
+          </Button>
+        </Block>
+      ))}
+
+      {diaParaEjercicio != null && (
+        <Block strong inset className="space-y-3">
+          <h3 className="text-[15px] font-semibold">Agregar ejercicio</h3>
+          <List strong inset>
+            <ListInput
+              label="Buscar en catálogo (wger)"
+              type="text"
+              placeholder="bench press…"
+              value={busqueda}
+              onChange={(e) => setBusqueda((e.target as HTMLInputElement).value)}
+            />
+            <ListInput
+              label="Series"
+              type="number"
+              value={series}
+              onChange={(e) => setSeries((e.target as HTMLInputElement).value)}
+            />
+            <ListInput
+              label="Reps"
+              type="text"
+              value={reps}
+              onChange={(e) => setReps((e.target as HTMLInputElement).value)}
+            />
+            <ListInput
+              label="O nombre manual"
+              type="text"
+              value={nombreManual}
+              onChange={(e) => setNombreManual((e.target as HTMLInputElement).value)}
+            />
+          </List>
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={() => void buscarEjercicios()} disabled={ocupado}>
+              Buscar
+            </Button>
+            <Button
+              tonal
+              onClick={() => void agregarEjercicio()}
+              disabled={ocupado || !nombreManual.trim()}
+            >
+              Agregar manual
+            </Button>
+            <Button tonal onClick={() => setDiaParaEjercicio(null)}>
+              Cancelar
+            </Button>
+          </div>
+          <List strong inset>
+            {resultados.map((r) => (
+              <ListItem
+                key={r.id}
+                title={r.nombre}
+                text={[r.musculos, r.equipamiento].filter(Boolean).join(' · ') || undefined}
+                after={
+                  <Button small onClick={() => void agregarEjercicio(r)}>
+                    Usar
+                  </Button>
+                }
+              />
+            ))}
+          </List>
+        </Block>
+      )}
+
+      <Block strong inset className="space-y-3">
+        <h3 className="text-[15px] font-semibold">Asignar a atleta</h3>
+        <List strong inset>
+          <ListInput
+            label="Atleta"
+            type="select"
+            value={atletaId}
+            onChange={(e) => setAtletaId((e.target as HTMLSelectElement).value)}
+          >
+            <option value="">Elegí…</option>
+            {atletas.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.apellido}, {a.nombre}
+              </option>
+            ))}
+          </ListInput>
+        </List>
+        <Button onClick={() => void asignar()} disabled={ocupado || !atletaId}>
+          Asignar plan
+        </Button>
+        <List strong inset>
+          {plan.asignaciones.filter((a) => a.activa).map((a) => (
+            <ListItem
+              key={a.id}
+              title={`${a.apellidoAtleta}, ${a.nombreAtleta}`}
+              text={`Desde ${a.fechaAsignacion.slice(0, 10)}`}
+              after={
+                <Button
+                  small
+                  tonal
+                  onClick={() =>
+                    void personalizadoApi.desactivarAsignacion(a.id).then(cargar)
+                  }
+                >
+                  Quitar
+                </Button>
+              }
+            />
+          ))}
+        </List>
+      </Block>
+    </MarcoPagina>
+  )
+}

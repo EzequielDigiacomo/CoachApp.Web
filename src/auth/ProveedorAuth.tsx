@@ -1,13 +1,20 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { EVENTO_SESION_EXPIRADA, CLAVE_TOKEN, CLAVE_USUARIO } from '../api/cliente'
+import type { ModuloApp } from '../tipos/api'
 import { msHastaVencimiento, tokenVencido } from '../util/token'
 import { ContextoAuthReact } from './contextoAuth'
 import type { ContextoAuth, Sesion } from './contextoAuth'
+import {
+  guardarModuloActivo,
+  leerModuloActivo,
+  limpiarModuloActivo,
+} from './moduloActivo'
 
 function limpiarStorage() {
   localStorage.removeItem(CLAVE_TOKEN)
   localStorage.removeItem(CLAVE_USUARIO)
+  limpiarModuloActivo()
 }
 
 function leerSesionGuardada(): Sesion | null {
@@ -35,16 +42,30 @@ function leerSesionGuardada(): Sesion | null {
 
 export function ProveedorAuth({ children }: { children: ReactNode }) {
   const [sesion, setSesion] = useState<Sesion | null>(leerSesionGuardada)
+  const [moduloActivo, setModuloActivoEstado] = useState<ModuloApp | null>(() =>
+    leerModuloActivo(leerSesionGuardada()?.usuario),
+  )
 
   const cerrarSesion = useCallback(() => {
     limpiarStorage()
     setSesion(null)
+    setModuloActivoEstado(null)
   }, [])
 
   const iniciarSesion = useCallback((nueva: Sesion) => {
     localStorage.setItem(CLAVE_TOKEN, nueva.token)
     localStorage.setItem(CLAVE_USUARIO, JSON.stringify(nueva.usuario))
     setSesion(nueva)
+    setModuloActivoEstado(leerModuloActivo(nueva.usuario))
+  }, [])
+
+  const setModuloActivo = useCallback((modulo: ModuloApp | null) => {
+    if (modulo == null) {
+      limpiarModuloActivo()
+    } else {
+      guardarModuloActivo(modulo)
+    }
+    setModuloActivoEstado(modulo)
   }, [])
 
   // Si la API responde 401 (o el cliente detecta JWT vencido), se cierra la sesion.
@@ -97,8 +118,8 @@ export function ProveedorAuth({ children }: { children: ReactNode }) {
   }, [cerrarSesion])
 
   const valor = useMemo<ContextoAuth>(
-    () => ({ sesion, iniciarSesion, cerrarSesion }),
-    [sesion, iniciarSesion, cerrarSesion],
+    () => ({ sesion, iniciarSesion, cerrarSesion, moduloActivo, setModuloActivo }),
+    [sesion, iniciarSesion, cerrarSesion, moduloActivo, setModuloActivo],
   )
 
   return <ContextoAuthReact.Provider value={valor}>{children}</ContextoAuthReact.Provider>

@@ -16,7 +16,12 @@ import {
 import { useCallback, useEffect, useState } from 'react'
 import { api, ApiError } from '../api/cliente'
 import { NombreAtleta, textoAtleta } from '../componentes/NombreAtleta'
-import type { CuentaAtletaDto } from '../tipos/api'
+import {
+  MODULO_DEPORTIVO,
+  MODULO_PERSONALIZADO,
+  type CuentaAtletaDto,
+  type ModuloApp,
+} from '../tipos/api'
 import { MarcoPagina } from '../ui/MarcoPagina'
 
 interface Borrador {
@@ -24,9 +29,16 @@ interface Borrador {
   email: string
   password: string
   activo: boolean
+  modulo: ModuloApp
 }
 
-const VACIO: Borrador = { nombreUsuario: '', email: '', password: '', activo: true }
+const VACIO: Borrador = {
+  nombreUsuario: '',
+  email: '',
+  password: '',
+  activo: true,
+  modulo: MODULO_DEPORTIVO,
+}
 
 export function CuentasPage() {
   const [cuentas, setCuentas] = useState<CuentaAtletaDto[]>([])
@@ -60,6 +72,9 @@ export function CuentasPage() {
       email: cuenta.email ?? cuenta.emailAtleta ?? '',
       password: '',
       activo: cuenta.activo ?? true,
+      modulo: cuenta.modulo === MODULO_PERSONALIZADO
+        ? MODULO_PERSONALIZADO
+        : MODULO_DEPORTIVO,
     })
     setError(null)
     setAviso(null)
@@ -85,6 +100,7 @@ export function CuentasPage() {
           nombreUsuario: datos.nombreUsuario,
           email: datos.email,
           password: datos.password,
+          modulo: datos.modulo,
         })
         setAviso('Login creado.')
       } else {
@@ -92,6 +108,7 @@ export function CuentasPage() {
           nombreUsuario: datos.nombreUsuario,
           email: datos.email,
           activo: datos.activo,
+          modulo: datos.modulo,
         })
         if (datos.password) {
           await api.put(`/api/cuentas-atleta/${cuenta.usuarioId}/password`, {
@@ -218,6 +235,20 @@ export function CuentasPage() {
                     autoComplete="new-password"
                     placeholder={cuentaAbierta.usuarioId == null ? '' : 'Dejar vacío para no cambiarla'}
                   />
+                  <ListInput
+                    label="Módulo"
+                    type="select"
+                    value={datos.modulo}
+                    onChange={(e) =>
+                      setDatos({
+                        ...datos,
+                        modulo: (e.target as HTMLSelectElement).value as ModuloApp,
+                      })
+                    }
+                  >
+                    <option value={MODULO_DEPORTIVO}>Entrenamiento Deportivo</option>
+                    <option value={MODULO_PERSONALIZADO}>Entrenamientos Personalizados</option>
+                  </ListInput>
                   {cuentaAbierta.usuarioId != null && (
                     <ListItem
                       title="Activa"

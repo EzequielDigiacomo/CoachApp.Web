@@ -1,10 +1,12 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { ProveedorAuth } from './auth/ProveedorAuth'
+import { RutaModulo } from './auth/RutaModulo'
 import { RutaProtegida, RutaStaff } from './auth/RutaProtegida'
 import { CargaPagina } from './componentes/CargaPagina'
 import { ProveedorConfirmacion } from './componentes/Confirmacion'
 import { Layout } from './componentes/Layout'
+import { MODULO_DEPORTIVO, MODULO_PERSONALIZADO } from './tipos/api'
 import { ProveedorKonsta } from './ui/ProveedorKonsta'
 
 const LoginPage = lazy(() =>
@@ -54,6 +56,21 @@ const SensacionesPage = lazy(() =>
 const GarCalendarPage = lazy(() =>
   import('./paginas/GarCalendarPage').then((m) => ({ default: m.GarCalendarPage })),
 )
+const PlanesPersonalizadosPage = lazy(() =>
+  import('./paginas/PlanesPersonalizadosPage').then((m) => ({
+    default: m.PlanesPersonalizadosPage,
+  })),
+)
+const PlanPersonalizadoDetallePage = lazy(() =>
+  import('./paginas/PlanPersonalizadoDetallePage').then((m) => ({
+    default: m.PlanPersonalizadoDetallePage,
+  })),
+)
+const MiPlanPersonalizadoPage = lazy(() =>
+  import('./paginas/MiPlanPersonalizadoPage').then((m) => ({
+    default: m.MiPlanPersonalizadoPage,
+  })),
+)
 
 /** Envuelve una pagina con el marco y la proteccion de sesion. */
 function Pagina({ children }: { children: React.ReactNode }) {
@@ -98,9 +115,11 @@ export default function App() {
                 path="/colores"
                 element={
                   <Pagina>
-                    <RutaStaff>
-                      <ColoresAtletasPage />
-                    </RutaStaff>
+                    <RutaModulo modulo={MODULO_DEPORTIVO}>
+                      <RutaStaff>
+                        <ColoresAtletasPage />
+                      </RutaStaff>
+                    </RutaModulo>
                   </Pagina>
                 }
               />
@@ -120,7 +139,9 @@ export default function App() {
                 path="/controles"
                 element={
                   <Pagina>
-                    <Navigate to="/controles/gimnasio" replace />
+                    <RutaModulo modulo={MODULO_DEPORTIVO}>
+                      <Navigate to="/controles/gimnasio" replace />
+                    </RutaModulo>
                   </Pagina>
                 }
               />
@@ -129,7 +150,9 @@ export default function App() {
                 path="/controles/:tipo"
                 element={
                   <Pagina>
-                    <ControlesPage />
+                    <RutaModulo modulo={MODULO_DEPORTIVO}>
+                      <ControlesPage />
+                    </RutaModulo>
                   </Pagina>
                 }
               />
@@ -138,7 +161,9 @@ export default function App() {
                 path="/entrenamientos"
                 element={
                   <Pagina>
-                    <EntrenamientosPage />
+                    <RutaModulo modulo={MODULO_DEPORTIVO}>
+                      <EntrenamientosPage />
+                    </RutaModulo>
                   </Pagina>
                 }
               />
@@ -147,7 +172,9 @@ export default function App() {
                 path="/entrenamientos/:id"
                 element={
                   <Pagina>
-                    <EntrenamientoDetallePage />
+                    <RutaModulo modulo={MODULO_DEPORTIVO}>
+                      <EntrenamientoDetallePage />
+                    </RutaModulo>
                   </Pagina>
                 }
               />
@@ -156,9 +183,11 @@ export default function App() {
                 path="/anotaciones"
                 element={
                   <Pagina>
-                    <RutaStaff>
-                      <AnotacionesPage />
-                    </RutaStaff>
+                    <RutaModulo modulo={MODULO_DEPORTIVO}>
+                      <RutaStaff>
+                        <AnotacionesPage />
+                      </RutaStaff>
+                    </RutaModulo>
                   </Pagina>
                 }
               />
@@ -178,9 +207,11 @@ export default function App() {
                 path="/equipos"
                 element={
                   <Pagina>
-                    <RutaStaff>
-                      <EquiposPage />
-                    </RutaStaff>
+                    <RutaModulo modulo={MODULO_DEPORTIVO}>
+                      <RutaStaff>
+                        <EquiposPage />
+                      </RutaStaff>
+                    </RutaModulo>
                   </Pagina>
                 }
               />
@@ -189,7 +220,9 @@ export default function App() {
                 path="/anotacion"
                 element={
                   <Pagina>
-                    <AnotacionAtletaPage />
+                    <RutaModulo modulo={MODULO_DEPORTIVO}>
+                      <AnotacionAtletaPage />
+                    </RutaModulo>
                   </Pagina>
                 }
               />
@@ -198,7 +231,9 @@ export default function App() {
                 path="/anotacion-atleta"
                 element={
                   <Pagina>
-                    <AnotacionAtletaPage />
+                    <RutaModulo modulo={MODULO_DEPORTIVO}>
+                      <AnotacionAtletaPage />
+                    </RutaModulo>
                   </Pagina>
                 }
               />
@@ -207,7 +242,9 @@ export default function App() {
                 path="/avisos"
                 element={
                   <Pagina>
-                    <AvisosPage />
+                    <RutaModulo modulo={MODULO_DEPORTIVO}>
+                      <AvisosPage />
+                    </RutaModulo>
                   </Pagina>
                 }
               />
@@ -216,7 +253,9 @@ export default function App() {
                 path="/sensaciones"
                 element={
                   <Pagina>
-                    <SensacionesPage />
+                    <RutaModulo modulo={MODULO_DEPORTIVO}>
+                      <SensacionesPage />
+                    </RutaModulo>
                   </Pagina>
                 }
               />
@@ -225,7 +264,46 @@ export default function App() {
                 path="/garmin"
                 element={
                   <Pagina>
-                    <GarCalendarPage />
+                    <RutaModulo modulo={MODULO_DEPORTIVO}>
+                      <GarCalendarPage />
+                    </RutaModulo>
+                  </Pagina>
+                }
+              />
+
+              <Route
+                path="/personalizado/planes"
+                element={
+                  <Pagina>
+                    <RutaModulo modulo={MODULO_PERSONALIZADO}>
+                      <RutaStaff>
+                        <PlanesPersonalizadosPage />
+                      </RutaStaff>
+                    </RutaModulo>
+                  </Pagina>
+                }
+              />
+
+              <Route
+                path="/personalizado/planes/:id"
+                element={
+                  <Pagina>
+                    <RutaModulo modulo={MODULO_PERSONALIZADO}>
+                      <RutaStaff>
+                        <PlanPersonalizadoDetallePage />
+                      </RutaStaff>
+                    </RutaModulo>
+                  </Pagina>
+                }
+              />
+
+              <Route
+                path="/personalizado/mi-plan"
+                element={
+                  <Pagina>
+                    <RutaModulo modulo={MODULO_PERSONALIZADO}>
+                      <MiPlanPersonalizadoPage />
+                    </RutaModulo>
                   </Pagina>
                 }
               />

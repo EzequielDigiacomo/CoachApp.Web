@@ -5,8 +5,18 @@
 
 export type RolUsuario = 'SuperAdmin' | 'Entrenador' | 'Atleta'
 
+/** 1 = canotaje, 2 = gym personalizado. */
+export type ModuloApp = 'EntrenamientoDeportivo' | 'EntrenamientosPersonalizados'
+
+export const MODULO_DEPORTIVO = 'EntrenamientoDeportivo' as const
+export const MODULO_PERSONALIZADO = 'EntrenamientosPersonalizados' as const
+
 export function esStaff(rol: RolUsuario | undefined): boolean {
   return rol === 'SuperAdmin' || rol === 'Entrenador'
+}
+
+export function esSuperAdmin(rol: RolUsuario | undefined): boolean {
+  return rol === 'SuperAdmin'
 }
 
 export interface UsuarioDto {
@@ -16,6 +26,8 @@ export interface UsuarioDto {
   nombre: string
   apellido: string
   rol: RolUsuario
+  /** Puede faltar en sesiones viejas guardadas en localStorage. */
+  modulo?: ModuloApp
   atletaId?: number | null
   activo: boolean
   fechaCreacion: string
@@ -537,6 +549,86 @@ export interface CuentaAtletaDto {
   nombreUsuario: string | null
   email: string | null
   activo: boolean | null
+  modulo?: ModuloApp | null
+}
+
+/* ---------- Entrenamientos personalizados (gym) ---------- */
+
+export interface PlanPersonalizadoResumenDto {
+  id: number
+  nombre: string
+  notas: string | null
+  activo: boolean
+  cantidadDias: number
+  cantidadAsignacionesActivas: number
+  fechaCreacion: string
+}
+
+export interface PlanEjercicioDto {
+  id: number
+  orden: number
+  ejercicioExternoId: string | null
+  nombre: string
+  seriesObjetivo: number
+  repsObjetivo: string | null
+  descansoSegundos: number | null
+  notas: string | null
+}
+
+export interface PlanDiaDto {
+  id: number
+  orden: number
+  etiqueta: string
+  ejercicios: PlanEjercicioDto[]
+}
+
+export interface PlanAsignacionDto {
+  id: number
+  atletaId: number
+  nombreAtleta: string
+  apellidoAtleta: string
+  fechaAsignacion: string
+  fechaFin: string | null
+  activa: boolean
+}
+
+export interface PlanPersonalizadoDetalleDto {
+  id: number
+  nombre: string
+  notas: string | null
+  activo: boolean
+  fechaCreacion: string
+  dias: PlanDiaDto[]
+  asignaciones: PlanAsignacionDto[]
+}
+
+export interface MiPlanPersonalizadoDto {
+  asignacionId: number
+  planId: number
+  nombre: string
+  notas: string | null
+  fechaAsignacion: string
+  dias: PlanDiaDto[]
+}
+
+export interface EjercicioCatalogoDto {
+  id: string
+  nombre: string
+  categoria: string | null
+  musculos: string | null
+  equipamiento: string | null
+  imagenUrl: string | null
+}
+
+export interface RegistroCargaDto {
+  id: number
+  planEjercicioId: number
+  atletaId: number
+  fecha: string
+  serie: number
+  kg: number
+  reps: number | null
+  fechaRegistro: string
 }
 
 export interface NotaAtletaDto {

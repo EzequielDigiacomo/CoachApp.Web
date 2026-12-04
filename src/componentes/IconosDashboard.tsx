@@ -13,6 +13,7 @@ export type IdIconoDashboard =
   | 'sensaciones'
   | 'avisos'
   | 'garmin'
+  | 'planes'
 
 const props = {
   viewBox: '0 0 24 24',
@@ -96,6 +97,12 @@ const iconos: Record<IdIconoDashboard, ReactNode> = {
     <svg {...props}>
       <circle cx="12" cy="12" r="9" />
       <path d="M12 7v5l3.5 2" />
+    </svg>
+  ),
+  planes: (
+    <svg {...props}>
+      <path d="M6 4h9l3 3v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" />
+      <path d="M14 4v4h4M8 12h8M8 16h6" />
     </svg>
   ),
 }

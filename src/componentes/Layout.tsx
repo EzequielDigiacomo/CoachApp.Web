@@ -11,7 +11,14 @@ import { useEffect, useState } from 'react'
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom'
 import { garminApi } from '../api/garmin'
 import { useAuth } from '../auth/contextoAuth'
-import { esStaff, type EstadoGarminDto } from '../tipos/api'
+import { etiquetaModulo } from '../auth/moduloActivo'
+import {
+  esStaff,
+  MODULO_DEPORTIVO,
+  MODULO_PERSONALIZADO,
+  type EstadoGarminDto,
+  type ModuloApp,
+} from '../tipos/api'
 import { linkRouter } from '../ui/konstaRouter'
 import { NavbarLink } from '../ui/NavbarLink'
 import { BotonTema } from './BotonTema'
@@ -21,6 +28,8 @@ interface ItemNav {
   to: string
   label: string
   staff?: boolean
+  /** Si falta, el ítem aparece en ambos módulos. */
+  modulo?: ModuloApp
 }
 
 function IconoSalir() {
@@ -45,7 +54,7 @@ function IconoSalir() {
 
 /** Marco Konsta: Navbar + panel lateral de navegación. */
 export function Layout({ children }: { children: React.ReactNode }) {
-  const { sesion, cerrarSesion } = useAuth()
+  const { sesion, cerrarSesion, moduloActivo: moduloSesion } = useAuth()
   const staff = esStaff(sesion?.usuario.rol)
   const navegar = useNavigate()
   const ubicacion = useLocation()
@@ -53,26 +62,40 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const [garmin, setGarmin] = useState<EstadoGarminDto>({ vinculada: false, nombre: null })
   const [vinculando, setVinculando] = useState(false)
 
+  const moduloActivo = moduloSesion ?? MODULO_DEPORTIVO
+
   const items: ItemNav[] = [
     { to: '/', label: 'Inicio' },
-    { to: '/entrenamientos', label: 'Entrenamientos' },
-    { to: '/controles', label: 'Controles' },
+    { to: '/entrenamientos', label: 'Entrenamientos', modulo: MODULO_DEPORTIVO },
+    { to: '/controles', label: 'Controles', modulo: MODULO_DEPORTIVO },
     { to: '/atletas', label: 'Atletas', staff: true },
-    { to: '/colores', label: 'Colores atletas', staff: true },
-    { to: '/equipos', label: 'K2 / K4', staff: true },
-    { to: '/anotaciones', label: 'Anotaciones', staff: true },
+    { to: '/colores', label: 'Colores atletas', staff: true, modulo: MODULO_DEPORTIVO },
+    { to: '/equipos', label: 'K2 / K4', staff: true, modulo: MODULO_DEPORTIVO },
+    { to: '/anotaciones', label: 'Anotaciones', staff: true, modulo: MODULO_DEPORTIVO },
     { to: '/cuentas', label: 'Cuentas', staff: true },
-    { to: '/avisos', label: 'Avisos' },
+    { to: '/avisos', label: 'Avisos', modulo: MODULO_DEPORTIVO },
     {
       to: staff ? '/anotacion-atleta' : '/anotacion',
       label: staff ? 'Anotación atleta' : 'Anotación',
+      modulo: MODULO_DEPORTIVO,
     },
-    { to: '/sensaciones', label: 'Sensaciones' },
-    { to: '/garmin', label: 'GarCalendar' },
+    { to: '/sensaciones', label: 'Sensaciones', modulo: MODULO_DEPORTIVO },
+    { to: '/garmin', label: 'GarCalendar', modulo: MODULO_DEPORTIVO },
+    {
+      to: '/personalizado/planes',
+      label: 'Planes',
+      staff: true,
+      modulo: MODULO_PERSONALIZADO,
+    },
+    {
+      to: '/personalizado/mi-plan',
+      label: 'Mi plan',
+      modulo: MODULO_PERSONALIZADO,
+    },
   ]
 
   useEffect(() => {
-    if (!staff) {
+    if (!staff || moduloActivo !== MODULO_DEPORTIVO) {
       return
     }
 
@@ -87,7 +110,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
     window.addEventListener('coachapp:garmin', alVincular)
     return () => window.removeEventListener('coachapp:garmin', alVincular)
-  }, [staff])
+  }, [staff, moduloActivo])
 
   // Cierra el menú al cambiar de ruta.
   useEffect(() => {
@@ -99,13 +122,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
     navegar('/login', { replace: true })
   }
 
-  const visibles = items.filter((item) => !item.staff || staff)
+  const visibles = items.filter(
+    (item) =>
+      (!item.staff || staff) &&
+      (item.modulo == null || item.modulo === moduloActivo) &&
+      !(item.to === '/personalizado/mi-plan' && staff),
+  )
 
   return (
     <Page>
       <Navbar
         title={sesion?.usuario.rol ?? 'CoachApp'}
-        subtitle={undefined}
+        subtitle={etiquetaModulo(moduloActivo)}
         left={
           <div className="flex items-center gap-0.5 pl-1">
             <NavbarLink onClick={() => setMenuAbierto(true)}>Menú</NavbarLink>
@@ -126,7 +154,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         }
         right={
           <div className="flex items-center gap-0.5 pr-1">
-            {staff && !garmin.vinculada && (
+            {staff && moduloActivo === MODULO_DEPORTIVO && !garmin.vinculada && (
               <NavbarLink
                 onClick={() => setVinculando(true)}
                 aria-label="Vincular Garmin"
