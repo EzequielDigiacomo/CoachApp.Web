@@ -352,41 +352,43 @@ export function PlanPersonalizadoDetallePage() {
             </p>
           )}
 
-          <List strong inset>
-            {resultados.length === 0 && grupoActivo != null && !ocupado && (
+          {resultados.length === 0 && grupoActivo != null && !ocupado && (
+            <List strong inset>
               <ListItem title="Sin ejercicios en este grupo." />
-            )}
+            </List>
+          )}
+
+          <div className="space-y-2">
             {resultados.map((r) => (
-              <ListItem
+              <div
                 key={r.id}
-                title={r.nombre}
-                text={
-                  [r.categoria, r.musculos, r.equipamiento].filter(Boolean).join(' · ') ||
-                  undefined
-                }
-                media={
-                  r.imagenUrl ? (
-                    <img
-                      src={r.imagenUrl}
-                      alt=""
-                      className="h-14 w-14 rounded-md object-cover bg-black/20"
-                      loading="lazy"
-                      referrerPolicy="no-referrer"
-                    />
-                  ) : (
-                    <div className="h-14 w-14 rounded-md bg-black/20 flex items-center justify-center text-[11px] opacity-50">
-                      —
-                    </div>
-                  )
-                }
-                after={
-                  <Button small onClick={() => void agregarEjercicio(r)}>
-                    Usar
-                  </Button>
-                }
-              />
+                className="flex items-center gap-3 rounded-xl border border-[var(--borde)] bg-[var(--superficie)] p-2.5"
+              >
+                {r.imagenUrl ? (
+                  <img
+                    src={r.imagenUrl}
+                    alt={r.nombre}
+                    className="h-16 w-16 shrink-0 rounded-lg object-cover bg-black/20"
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                  />
+                ) : (
+                  <div className="h-16 w-16 shrink-0 rounded-lg bg-black/25 flex items-center justify-center text-[11px] opacity-50">
+                    Sin foto
+                  </div>
+                )}
+                <div className="min-w-0 flex-1">
+                  <div className="text-[14px] font-semibold leading-snug">{r.nombre}</div>
+                  <div className="sutil text-[12px] mt-0.5 line-clamp-2">
+                    {[r.categoria, r.musculos, r.equipamiento].filter(Boolean).join(' · ')}
+                  </div>
+                </div>
+                <Button small onClick={() => void agregarEjercicio(r)}>
+                  Usar
+                </Button>
+              </div>
             ))}
-          </List>
+          </div>
         </Block>
       )}
 
