@@ -362,28 +362,34 @@ export function PlanPersonalizadoDetallePage() {
             {resultados.map((r) => (
               <div
                 key={r.id}
-                className="flex items-center gap-3 rounded-xl border border-[var(--borde)] bg-[var(--superficie)] p-2.5"
+                className="grid grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-[var(--borde)] bg-[var(--superficie)] p-2.5"
               >
                 {r.imagenUrl ? (
                   <img
                     src={r.imagenUrl}
                     alt={r.nombre}
-                    className="h-16 w-16 shrink-0 rounded-lg object-cover bg-black/20"
+                    className="h-16 w-16 rounded-lg object-cover bg-black/20"
                     loading="lazy"
                     referrerPolicy="no-referrer"
                   />
                 ) : (
-                  <div className="h-16 w-16 shrink-0 rounded-lg bg-black/25 flex items-center justify-center text-[11px] opacity-50">
+                  <div className="h-16 w-16 rounded-lg bg-black/25 flex items-center justify-center text-[11px] opacity-50">
                     Sin foto
                   </div>
                 )}
-                <div className="min-w-0 flex-1">
-                  <div className="text-[14px] font-semibold leading-snug">{r.nombre}</div>
+                <div className="min-w-0 overflow-hidden">
+                  <div className="text-[14px] font-semibold leading-snug truncate">{r.nombre}</div>
                   <div className="sutil text-[12px] mt-0.5 line-clamp-2">
                     {[r.categoria, r.musculos, r.equipamiento].filter(Boolean).join(' · ')}
                   </div>
                 </div>
-                <Button small onClick={() => void agregarEjercicio(r)}>
+                <Button
+                  inline
+                  small
+                  rounded
+                  className="!w-auto !min-w-0 shrink-0"
+                  onClick={() => void agregarEjercicio(r)}
+                >
                   Usar
                 </Button>
               </div>
