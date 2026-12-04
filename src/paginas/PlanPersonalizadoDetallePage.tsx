@@ -364,6 +364,21 @@ export function PlanPersonalizadoDetallePage() {
                   [r.categoria, r.musculos, r.equipamiento].filter(Boolean).join(' · ') ||
                   undefined
                 }
+                media={
+                  r.imagenUrl ? (
+                    <img
+                      src={r.imagenUrl}
+                      alt=""
+                      className="h-14 w-14 rounded-md object-cover bg-black/20"
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                    />
+                  ) : (
+                    <div className="h-14 w-14 rounded-md bg-black/20 flex items-center justify-center text-[11px] opacity-50">
+                      —
+                    </div>
+                  )
+                }
                 after={
                   <Button small onClick={() => void agregarEjercicio(r)}>
                     Usar
