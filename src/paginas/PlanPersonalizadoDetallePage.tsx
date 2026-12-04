@@ -19,11 +19,6 @@ import type {
 import { Modal } from '../componentes/Modal'
 import { MarcoPagina } from '../ui/MarcoPagina'
 
-/** wger guarda thumbnails como `archivo.png.200x200_q85.png`; para el preview usamos el original. */
-function urlImagenGrande(url: string): string {
-  return url.replace(/\.200x200_q85\.png$/i, '').replace(/\.400x400_q85\.png$/i, '')
-}
-
 export function PlanPersonalizadoDetallePage() {
   const { id } = useParams()
   const planId = Number(id)
@@ -36,7 +31,7 @@ export function PlanPersonalizadoDetallePage() {
   const [diaParaEjercicio, setDiaParaEjercicio] = useState<number | null>(null)
   const [busqueda, setBusqueda] = useState('')
   const [grupos, setGrupos] = useState<GrupoMuscularDto[]>([])
-  const [grupoActivo, setGrupoActivo] = useState<number | null>(null)
+  const [grupoActivo, setGrupoActivo] = useState<string | null>(null)
   const [resultados, setResultados] = useState<EjercicioCatalogoDto[]>([])
   const [nombreManual, setNombreManual] = useState('')
   const [series, setSeries] = useState('3')
@@ -115,10 +110,16 @@ export function PlanPersonalizadoDetallePage() {
         const lista = await personalizadoApi.listarGrupos()
         if (!cancelado) {
           setGrupos(lista)
+          setError(null)
         }
-      } catch {
+      } catch (e) {
         if (!cancelado) {
           setGrupos([])
+          setError(
+            e instanceof ApiError
+              ? e.message
+              : 'No se pudieron cargar los grupos musculares.',
+          )
         }
       }
     })()
@@ -128,7 +129,7 @@ export function PlanPersonalizadoDetallePage() {
     }
   }, [diaParaEjercicio])
 
-  async function cargarPorGrupo(grupoId: number) {
+  async function cargarPorGrupo(grupoId: string) {
     setGrupoActivo(grupoId)
     setOcupado(true)
     setError(null)
@@ -304,7 +305,7 @@ export function PlanPersonalizadoDetallePage() {
 
           <List strong inset>
             <ListInput
-              label="Buscar en catálogo (wger)"
+              label="Buscar en catálogo (ExerciseDB)"
               type="text"
               placeholder="bench press…"
               value={busqueda}
@@ -373,12 +374,15 @@ export function PlanPersonalizadoDetallePage() {
                 tabIndex={r.imagenUrl ? 0 : undefined}
                 className="grid grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-[var(--borde)] bg-[var(--superficie)] p-2.5"
                 onClick={() => {
-                  if (r.imagenUrl) {
+                  if (r.imagenUrl || r.videoUrl) {
                     setPreview(r)
                   }
                 }}
                 onKeyDown={(e) => {
-                  if (r.imagenUrl && (e.key === 'Enter' || e.key === ' ')) {
+                  if (
+                    (r.imagenUrl || r.videoUrl) &&
+                    (e.key === 'Enter' || e.key === ' ')
+                  ) {
                     e.preventDefault()
                     setPreview(r)
                   }
@@ -394,7 +398,7 @@ export function PlanPersonalizadoDetallePage() {
                   />
                 ) : (
                   <div className="h-16 w-16 rounded-lg bg-black/25 flex items-center justify-center text-[11px] opacity-50">
-                    Sin foto
+                    {r.videoUrl ? 'Video' : 'Sin foto'}
                   </div>
                 )}
                 <div className="min-w-0 overflow-hidden">
@@ -422,7 +426,7 @@ export function PlanPersonalizadoDetallePage() {
             ))}
           </div>
 
-          {preview?.imagenUrl && (
+          {preview && (preview.videoUrl || preview.imagenUrl) && (
             <Modal
               titulo={preview.nombre}
               subtitulo={[preview.categoria, preview.musculos, preview.equipamiento]
@@ -432,12 +436,25 @@ export function PlanPersonalizadoDetallePage() {
               onCerrar={() => setPreview(null)}
             >
               <div className="flex flex-col items-center gap-3 p-2">
-                <img
-                  src={urlImagenGrande(preview.imagenUrl)}
-                  alt={preview.nombre}
-                  className="max-h-[70vh] w-full max-w-lg rounded-lg object-contain bg-black/20"
-                  referrerPolicy="no-referrer"
-                />
+                {preview.videoUrl ? (
+                  <video
+                    key={preview.videoUrl}
+                    src={preview.videoUrl}
+                    controls
+                    autoPlay
+                    muted
+                    playsInline
+                    loop
+                    className="max-h-[70vh] w-full max-w-lg rounded-lg bg-black/30"
+                  />
+                ) : (
+                  <img
+                    src={preview.imagenUrl!}
+                    alt={preview.nombre}
+                    className="max-h-[70vh] w-full max-w-lg rounded-lg object-contain bg-black/20"
+                    referrerPolicy="no-referrer"
+                  />
+                )}
                 <Button
                   rounded
                   onClick={() => {

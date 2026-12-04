@@ -615,14 +615,15 @@ export interface EjercicioCatalogoDto {
   id: string
   nombre: string
   categoria: string | null
-  categoriaId?: number | null
+  categoriaId?: string | null
   musculos: string | null
   equipamiento: string | null
   imagenUrl: string | null
+  videoUrl?: string | null
 }
 
 export interface GrupoMuscularDto {
-  id: number
+  id: string
   nombre: string
   nombreOriginal: string
 }

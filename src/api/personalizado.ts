@@ -70,14 +70,14 @@ export const personalizadoApi = {
     api.get<GrupoMuscularDto[]>('/api/personalizado/ejercicios/grupos', { signal }),
 
   buscarEjercicios: (
-    params?: { q?: string; grupo?: number; signal?: AbortSignal },
+    params?: { q?: string; grupo?: string; signal?: AbortSignal },
   ) => {
     const qs = new URLSearchParams()
     if (params?.q?.trim()) {
       qs.set('q', params.q.trim())
     }
-    if (params?.grupo != null) {
-      qs.set('grupo', String(params.grupo))
+    if (params?.grupo?.trim()) {
+      qs.set('grupo', params.grupo.trim())
     }
     const sufijo = qs.toString() ? `?${qs}` : ''
     return api.get<EjercicioCatalogoDto[]>(`/api/personalizado/ejercicios${sufijo}`, {
