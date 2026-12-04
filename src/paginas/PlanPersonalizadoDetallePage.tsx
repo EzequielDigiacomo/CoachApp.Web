@@ -16,7 +16,13 @@ import type {
   GrupoMuscularDto,
   PlanPersonalizadoDetalleDto,
 } from '../tipos/api'
+import { Modal } from '../componentes/Modal'
 import { MarcoPagina } from '../ui/MarcoPagina'
+
+/** wger guarda thumbnails como `archivo.png.200x200_q85.png`; para el preview usamos el original. */
+function urlImagenGrande(url: string): string {
+  return url.replace(/\.200x200_q85\.png$/i, '').replace(/\.400x400_q85\.png$/i, '')
+}
 
 export function PlanPersonalizadoDetallePage() {
   const { id } = useParams()
@@ -36,6 +42,7 @@ export function PlanPersonalizadoDetallePage() {
   const [series, setSeries] = useState('3')
   const [reps, setReps] = useState('10')
   const [ocupado, setOcupado] = useState(false)
+  const [preview, setPreview] = useState<EjercicioCatalogoDto | null>(null)
 
   const cargar = useCallback(async () => {
     if (!Number.isFinite(planId)) {
@@ -362,7 +369,20 @@ export function PlanPersonalizadoDetallePage() {
             {resultados.map((r) => (
               <div
                 key={r.id}
+                role={r.imagenUrl ? 'button' : undefined}
+                tabIndex={r.imagenUrl ? 0 : undefined}
                 className="grid grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-[var(--borde)] bg-[var(--superficie)] p-2.5"
+                onClick={() => {
+                  if (r.imagenUrl) {
+                    setPreview(r)
+                  }
+                }}
+                onKeyDown={(e) => {
+                  if (r.imagenUrl && (e.key === 'Enter' || e.key === ' ')) {
+                    e.preventDefault()
+                    setPreview(r)
+                  }
+                }}
               >
                 {r.imagenUrl ? (
                   <img
@@ -383,18 +403,54 @@ export function PlanPersonalizadoDetallePage() {
                     {[r.categoria, r.musculos, r.equipamiento].filter(Boolean).join(' · ')}
                   </div>
                 </div>
-                <Button
-                  inline
-                  small
-                  rounded
-                  className="!w-auto !min-w-0 shrink-0"
-                  onClick={() => void agregarEjercicio(r)}
+                <div
+                  className="shrink-0"
+                  onClick={(e) => e.stopPropagation()}
+                  onKeyDown={(e) => e.stopPropagation()}
                 >
-                  Usar
-                </Button>
+                  <Button
+                    inline
+                    small
+                    rounded
+                    className="!w-auto !min-w-0"
+                    onClick={() => void agregarEjercicio(r)}
+                  >
+                    Usar
+                  </Button>
+                </div>
               </div>
             ))}
           </div>
+
+          {preview?.imagenUrl && (
+            <Modal
+              titulo={preview.nombre}
+              subtitulo={[preview.categoria, preview.musculos, preview.equipamiento]
+                .filter(Boolean)
+                .join(' · ')}
+              cerrarConFondo
+              onCerrar={() => setPreview(null)}
+            >
+              <div className="flex flex-col items-center gap-3 p-2">
+                <img
+                  src={urlImagenGrande(preview.imagenUrl)}
+                  alt={preview.nombre}
+                  className="max-h-[70vh] w-full max-w-lg rounded-lg object-contain bg-black/20"
+                  referrerPolicy="no-referrer"
+                />
+                <Button
+                  rounded
+                  onClick={() => {
+                    const elegido = preview
+                    setPreview(null)
+                    void agregarEjercicio(elegido)
+                  }}
+                >
+                  Usar este ejercicio
+                </Button>
+              </div>
+            </Modal>
+          )}
         </Block>
       )}
 
