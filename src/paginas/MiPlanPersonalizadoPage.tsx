@@ -137,7 +137,9 @@ export function MiPlanPersonalizadoPage() {
               const resumen =
                 regs.length > 0
                   ? regs.map((r) => `S${r.serie}: ${r.kg}kg`).join(' · ')
-                  : `${ej.seriesObjetivo} × ${ej.repsObjetivo ?? '—'} (objetivo)`
+                  : [ej.seriesObjetivo, ej.repsObjetivo ? `${ej.repsObjetivo} reps` : null]
+                      .filter(Boolean)
+                      .join(' × ') + ' (objetivo)'
 
               return (
                 <ListItem

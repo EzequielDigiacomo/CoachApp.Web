@@ -53,6 +53,15 @@ function etiquetaGrupoEs(id: string, nombre: string): string {
   return ETIQUETAS_GRUPO_ES[clave] ?? ETIQUETAS_GRUPO_ES[nombre.trim().toLowerCase()] ?? nombre
 }
 
+function formatoSerieReps(series: string, reps: string | null): string {
+  const s = series.trim()
+  const r = reps?.trim()
+  if (s && r) return `${s} × ${r} reps`
+  if (s) return s
+  if (r) return `${r} reps`
+  return 'Sin objetivo'
+}
+
 export function PlanPersonalizadoDetallePage() {
   const { id } = useParams()
   const planId = Number(id)
@@ -247,7 +256,7 @@ export function PlanPersonalizadoDetallePage() {
       await personalizadoApi.crearEjercicio(diaParaEjercicio, {
         ejercicioExternoId: opcion?.id ?? null,
         nombre,
-        seriesObjetivo: Number(series) || 3,
+        seriesObjetivo: series.trim() || '3',
         repsObjetivo: reps.trim() || null,
       })
       setNombreManual('')
@@ -327,7 +336,7 @@ export function PlanPersonalizadoDetallePage() {
               <ListItem
                 key={ej.id}
                 title={ej.nombre}
-                text={`${ej.seriesObjetivo} × ${ej.repsObjetivo ?? '—'} reps`}
+                text={formatoSerieReps(ej.seriesObjetivo, ej.repsObjetivo)}
                 after={
                   <Button
                     small
@@ -396,14 +405,16 @@ export function PlanPersonalizadoDetallePage() {
               onChange={(e) => setBusqueda((e.target as HTMLInputElement).value)}
             />
             <ListInput
-              label="Series"
-              type="number"
+              label="Series / %"
+              type="text"
+              placeholder="3 · 80 90 100 · s1 80 s2 90"
               value={series}
               onChange={(e) => setSeries((e.target as HTMLInputElement).value)}
             />
             <ListInput
               label="Reps"
               type="text"
+              placeholder="10 · 8-12"
               value={reps}
               onChange={(e) => setReps((e.target as HTMLInputElement).value)}
             />

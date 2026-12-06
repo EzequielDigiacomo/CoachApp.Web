@@ -41,7 +41,7 @@ export const personalizadoApi = {
     body: {
       ejercicioExternoId?: string | null
       nombre: string
-      seriesObjetivo: number
+      seriesObjetivo: string
       repsObjetivo?: string | null
       descansoSegundos?: number | null
       notas?: string | null
