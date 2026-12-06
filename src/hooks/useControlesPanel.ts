@@ -4,7 +4,7 @@ import { mensajeApi } from '../api/cliente'
 import { clavesConsulta } from '../api/clavesConsulta'
 import { controlesApi } from '../api/controles'
 import { atletasApi } from '../api/entrenamientos'
-import type { TipoTrabajo } from '../tipos/api'
+import { MODULO_DEPORTIVO, type TipoTrabajo } from '../tipos/api'
 
 /**
  * Datos compartidos de un panel Gim/Tierra/Agua: listado cancelable +
@@ -26,8 +26,8 @@ export function useControlesPanel(tipo: TipoTrabajo, staff: boolean, atletaId: s
   })
 
   const atletasQuery = useQuery({
-    queryKey: clavesConsulta.atletas('', false),
-    queryFn: ({ signal }) => atletasApi.listar(undefined, { signal }),
+    queryKey: clavesConsulta.atletas('', false, MODULO_DEPORTIVO),
+    queryFn: ({ signal }) => atletasApi.listar(undefined, { signal }, MODULO_DEPORTIVO),
     enabled: staff,
   })
 

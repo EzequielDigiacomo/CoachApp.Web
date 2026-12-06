@@ -17,6 +17,7 @@ import { anotacionesApi } from '../api/anotaciones'
 import { mensajeApi } from '../api/cliente'
 import { clavesConsulta } from '../api/clavesConsulta'
 import { atletasApi, entrenamientosApi, etiquetaTipoTrabajo, etiquetaTurno } from '../api/entrenamientos'
+import { MODULO_DEPORTIVO } from '../tipos/api'
 import { garminApi } from '../api/garmin'
 import { equiposApi } from '../api/equipos'
 import { confirmar } from '../componentes/Confirmacion'
@@ -94,8 +95,8 @@ export function EntrenamientoDetallePage() {
   })
 
   const catalogoQuery = useQuery({
-    queryKey: clavesConsulta.atletas('', false),
-    queryFn: ({ signal }) => atletasApi.listar(undefined, { signal }),
+    queryKey: clavesConsulta.atletas('', false, MODULO_DEPORTIVO),
+    queryFn: ({ signal }) => atletasApi.listar(undefined, { signal }, MODULO_DEPORTIVO),
     enabled: staff && idValido,
   })
 

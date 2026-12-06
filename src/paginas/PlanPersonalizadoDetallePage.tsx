@@ -8,13 +8,15 @@ import {
 } from 'konsta/react'
 import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { api, ApiError } from '../api/cliente'
+import { ApiError } from '../api/cliente'
 import { personalizadoApi } from '../api/personalizado'
-import type {
-  AtletaDto,
-  EjercicioCatalogoDto,
-  GrupoMuscularDto,
-  PlanPersonalizadoDetalleDto,
+import { atletasApi } from '../api/entrenamientos'
+import {
+  MODULO_PERSONALIZADO,
+  type AtletaDto,
+  type EjercicioCatalogoDto,
+  type GrupoMuscularDto,
+  type PlanPersonalizadoDetalleDto,
 } from '../tipos/api'
 import { Modal } from '../componentes/Modal'
 import { MarcoPagina } from '../ui/MarcoPagina'
@@ -91,7 +93,7 @@ export function PlanPersonalizadoDetallePage() {
     try {
       const [detalle, listaAtletas] = await Promise.all([
         personalizadoApi.obtenerPlan(planId),
-        api.get<AtletaDto[]>('/api/atletas'),
+        atletasApi.listar(undefined, undefined, MODULO_PERSONALIZADO),
       ])
       setPlan(detalle)
       setAtletas(listaAtletas.filter((a) => a.activo))

@@ -60,6 +60,8 @@ export interface AtletaDto {
   telefono: string | null
   /** Color de identificación (#RRGGBB). Puede faltar en APIs viejas. */
   color?: string | null
+  /** 1 = Deportivo, 2 = Personalizados. */
+  modulo?: ModuloApp
   activo: boolean
   fechaAlta: string
 }
@@ -72,6 +74,8 @@ export interface CrearAtletaRequest {
   email?: string | null
   dni: string
   telefono?: string | null
+  /** Módulo al que pertenece el alta. */
+  modulo?: ModuloApp
 }
 
 /* ---------- Entrenamientos ---------- */

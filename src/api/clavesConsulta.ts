@@ -1,4 +1,4 @@
-import type { FiltrosEntrenamiento, TipoTrabajo } from '../tipos/api'
+import type { FiltrosEntrenamiento, ModuloApp, TipoTrabajo } from '../tipos/api'
 
 /** Claves estables para React Query (caché / invalidación). */
 export const clavesConsulta = {
@@ -13,8 +13,8 @@ export const clavesConsulta = {
 
   entrenamiento: (id: number) => ['entrenamiento', id] as const,
 
-  atletas: (busqueda: string, incluirInactivos: boolean) =>
-    ['atletas', busqueda.trim(), incluirInactivos] as const,
+  atletas: (busqueda: string, incluirInactivos: boolean, modulo: ModuloApp) =>
+    ['atletas', modulo, busqueda.trim(), incluirInactivos] as const,
 
   avisos: ['avisos'] as const,
 

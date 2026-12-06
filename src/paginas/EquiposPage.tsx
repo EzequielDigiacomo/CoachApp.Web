@@ -4,7 +4,7 @@ import { ApiError } from '../api/cliente'
 import { atletasApi } from '../api/entrenamientos'
 import { equiposApi } from '../api/equipos'
 import { NombreAtleta, textoAtleta } from '../componentes/NombreAtleta'
-import type { AtletaDto, EquipoDto, TipoBote } from '../tipos/api'
+import { MODULO_DEPORTIVO, type AtletaDto, type EquipoDto, type TipoBote } from '../tipos/api'
 import { MarcoPagina } from '../ui/MarcoPagina'
 
 const CUPOS: Record<TipoBote, number> = { K2: 2, K4: 4 }
@@ -26,7 +26,7 @@ export function EquiposPage() {
     try {
       const [lista, catalogo] = await Promise.all([
         equiposApi.listar(true),
-        atletasApi.listar(),
+        atletasApi.listar(undefined, undefined, MODULO_DEPORTIVO),
       ])
       setEquipos(lista)
       setAtletas(catalogo)

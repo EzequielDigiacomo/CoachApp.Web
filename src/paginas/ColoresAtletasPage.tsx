@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ApiError } from '../api/cliente'
 import { atletasApi } from '../api/entrenamientos'
 import { NombreAtleta, PALETA_ATLETAS, textoAtleta } from '../componentes/NombreAtleta'
-import type { AtletaDto } from '../tipos/api'
+import { MODULO_DEPORTIVO, type AtletaDto } from '../tipos/api'
 import { MarcoPagina } from '../ui/MarcoPagina'
 
 /**
@@ -25,7 +25,7 @@ export function ColoresAtletasPage() {
     setError(null)
 
     try {
-      const lista = await atletasApi.listar()
+      const lista = await atletasApi.listar(undefined, undefined, MODULO_DEPORTIVO)
       setAtletas(lista)
       const mapa: Record<number, string | null> = {}
       for (const a of lista) {

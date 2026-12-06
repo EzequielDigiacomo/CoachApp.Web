@@ -15,6 +15,7 @@ import {
 } from 'konsta/react'
 import { useCallback, useEffect, useState } from 'react'
 import { api, ApiError } from '../api/cliente'
+import { useAuth } from '../auth/contextoAuth'
 import { NombreAtleta, textoAtleta } from '../componentes/NombreAtleta'
 import {
   MODULO_DEPORTIVO,
@@ -41,25 +42,31 @@ const VACIO: Borrador = {
 }
 
 export function CuentasPage() {
+  const { moduloActivo } = useAuth()
+  const modulo = moduloActivo ?? MODULO_DEPORTIVO
   const [cuentas, setCuentas] = useState<CuentaAtletaDto[]>([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
   const [abierta, setAbierta] = useState<number | null>(null)
-  const [datos, setDatos] = useState<Borrador>(VACIO)
+  const [datos, setDatos] = useState<Borrador>({ ...VACIO, modulo })
   const [ocupado, setOcupado] = useState(false)
 
   const cargar = useCallback(async () => {
     setCargando(true)
     setError(null)
     try {
-      setCuentas(await api.get<CuentaAtletaDto[]>('/api/cuentas-atleta'))
+      setCuentas(
+        await api.get<CuentaAtletaDto[]>(
+          `/api/cuentas-atleta?modulo=${encodeURIComponent(modulo)}`,
+        ),
+      )
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'No se pudieron cargar las cuentas.')
     } finally {
       setCargando(false)
     }
-  }, [])
+  }, [modulo])
 
   useEffect(() => {
     void cargar()
@@ -72,9 +79,11 @@ export function CuentasPage() {
       email: cuenta.email ?? cuenta.emailAtleta ?? '',
       password: '',
       activo: cuenta.activo ?? true,
-      modulo: cuenta.modulo === MODULO_PERSONALIZADO
-        ? MODULO_PERSONALIZADO
-        : MODULO_DEPORTIVO,
+      // La cuenta sigue el módulo de la vista (y del atleta listado).
+      modulo:
+        cuenta.modulo === MODULO_PERSONALIZADO || cuenta.modulo === MODULO_DEPORTIVO
+          ? cuenta.modulo
+          : modulo,
     })
     setError(null)
     setAviso(null)

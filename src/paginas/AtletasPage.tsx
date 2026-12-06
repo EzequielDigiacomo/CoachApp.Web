@@ -19,9 +19,15 @@ import { useNavigate } from 'react-router-dom'
 import { api, mensajeApi } from '../api/cliente'
 import { clavesConsulta } from '../api/clavesConsulta'
 import { atletasApi } from '../api/entrenamientos'
+import { useAuth } from '../auth/contextoAuth'
 import { confirmar } from '../componentes/Confirmacion'
 import { NombreAtleta, textoAtleta } from '../componentes/NombreAtleta'
-import type { AtletaDto, CrearAtletaRequest } from '../tipos/api'
+import {
+  MODULO_DEPORTIVO,
+  type AtletaDto,
+  type CrearAtletaRequest,
+  type ModuloApp,
+} from '../tipos/api'
 import { MarcoPagina } from '../ui/MarcoPagina'
 
 const ATLETA_VACIO: CrearAtletaRequest = {
@@ -37,6 +43,8 @@ const ATLETA_VACIO: CrearAtletaRequest = {
 export function AtletasPage() {
   const consultas = useQueryClient()
   const navegar = useNavigate()
+  const { moduloActivo } = useAuth()
+  const modulo: ModuloApp = moduloActivo ?? MODULO_DEPORTIVO
   const [busqueda, setBusqueda] = useState('')
   const [incluirInactivos, setIncluirInactivos] = useState(false)
   const [mostrarForm, setMostrarForm] = useState(false)
@@ -46,10 +54,10 @@ export function AtletasPage() {
   const busquedaDiferida = useDeferredValue(busqueda.trim())
 
   const listado = useQuery({
-    queryKey: clavesConsulta.atletas(busquedaDiferida, incluirInactivos),
+    queryKey: clavesConsulta.atletas(busquedaDiferida, incluirInactivos, modulo),
     queryFn: ({ signal }) =>
       atletasApi.listarConFiltros(
-        { busqueda: busquedaDiferida || undefined, incluirInactivos },
+        { busqueda: busquedaDiferida || undefined, incluirInactivos, modulo },
         { signal },
       ),
   })
@@ -100,7 +108,7 @@ export function AtletasPage() {
     void consultas.invalidateQueries({ queryKey: ['atletas'] })
     // Actualizacion optimista local mientras llega el refetch.
     consultas.setQueryData<AtletaDto[]>(
-      clavesConsulta.atletas(busquedaDiferida, incluirInactivos),
+      clavesConsulta.atletas(busquedaDiferida, incluirInactivos, modulo),
       (previos) =>
         [...(previos ?? []).filter((a) => a.id !== atleta.id), atleta].sort((a, b) =>
           a.apellido.localeCompare(b.apellido),
@@ -117,9 +125,11 @@ export function AtletasPage() {
       titulo="Atletas"
       right={
         <>
-          <Button inline small rounded tonal onClick={() => navegar('/colores')}>
-            Colores
-          </Button>
+          {modulo === MODULO_DEPORTIVO && (
+            <Button inline small rounded tonal onClick={() => navegar('/colores')}>
+              Colores
+            </Button>
+          )}
           <Button inline small rounded onClick={() => setMostrarForm((v) => !v)}>
             {mostrarForm ? 'Cancelar' : 'Nuevo atleta'}
           </Button>
@@ -127,7 +137,11 @@ export function AtletasPage() {
       }
     >
       {mostrarForm && (
-        <FormularioAtleta onGuardado={guardado} onCancelar={() => setMostrarForm(false)} />
+        <FormularioAtleta
+          modulo={modulo}
+          onGuardado={guardado}
+          onCancelar={() => setMostrarForm(false)}
+        />
       )}
 
       <List strong inset>
@@ -266,6 +280,7 @@ export function AtletasPage() {
               </BlockTitle>
               <FormularioAtleta
                 atleta={enEdicion}
+                modulo={modulo}
                 onGuardado={guardado}
                 onCancelar={() => setEnEdicion(null)}
               />
@@ -280,12 +295,13 @@ export function AtletasPage() {
 interface PropsFormulario {
   /** Cuando viene, se edita ese atleta en lugar de crear uno nuevo. */
   atleta?: AtletaDto
+  modulo: ModuloApp
   onGuardado: (atleta: AtletaDto) => void
   onCancelar: () => void
 }
 
 /** Sirve para el alta y para la edicion: cambia el metodo y el texto del boton. */
-function FormularioAtleta({ atleta, onGuardado, onCancelar }: PropsFormulario) {
+function FormularioAtleta({ atleta, modulo, onGuardado, onCancelar }: PropsFormulario) {
   const [datos, setDatos] = useState<CrearAtletaRequest>(() =>
     atleta
       ? {
@@ -296,8 +312,9 @@ function FormularioAtleta({ atleta, onGuardado, onCancelar }: PropsFormulario) {
           club: atleta.club ?? '',
           email: atleta.email ?? '',
           telefono: atleta.telefono ?? '',
+          modulo: atleta.modulo ?? modulo,
         }
-      : ATLETA_VACIO,
+      : { ...ATLETA_VACIO, modulo },
   )
   const [error, setError] = useState<string | null>(null)
 
@@ -305,7 +322,7 @@ function FormularioAtleta({ atleta, onGuardado, onCancelar }: PropsFormulario) {
     mutationFn: (pedido: CrearAtletaRequest) =>
       atleta
         ? api.put<AtletaDto>(`/api/atletas/${atleta.id}`, pedido)
-        : api.post<AtletaDto>('/api/atletas', pedido),
+        : api.post<AtletaDto>('/api/atletas', { ...pedido, modulo }),
     onSuccess: (guardado) => onGuardado(guardado),
     onError: (e) => setError(mensajeApi(e, 'No se pudo guardar el atleta.')),
   })
@@ -318,7 +335,7 @@ function FormularioAtleta({ atleta, onGuardado, onCancelar }: PropsFormulario) {
   function guardar(evento: React.FormEvent) {
     evento.preventDefault()
     setError(null)
-    guardarMutacion.mutate(normalizar(datos))
+    guardarMutacion.mutate({ ...normalizar(datos), modulo })
   }
 
   return (

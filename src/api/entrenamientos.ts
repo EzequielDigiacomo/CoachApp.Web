@@ -1,14 +1,16 @@
 import { api } from './cliente'
-import type {
-  AtletaDto,
-  CrearEntrenamientoRequest,
-  EntrenamientoDto,
-  FiltrosEntrenamiento,
-  GuardarTrabajoRequest,
-  SesionHistorialDto,
-  TipoTrabajo,
-  TrabajoDto,
-  Turno,
+import {
+  MODULO_DEPORTIVO,
+  type AtletaDto,
+  type CrearEntrenamientoRequest,
+  type EntrenamientoDto,
+  type FiltrosEntrenamiento,
+  type GuardarTrabajoRequest,
+  type ModuloApp,
+  type SesionHistorialDto,
+  type TipoTrabajo,
+  type TrabajoDto,
+  type Turno,
 } from '../tipos/api'
 
 function aQuery(filtros: FiltrosEntrenamiento & { pagina?: number; tamano?: number }): string {
@@ -55,21 +57,22 @@ export const entrenamientosApi = {
 }
 
 export const atletasApi = {
-  listar: (busqueda?: string, opciones?: RequestInit) =>
-    api.get<AtletaDto[]>(
-      `/api/atletas${busqueda ? `?busqueda=${encodeURIComponent(busqueda)}` : ''}`,
-      opciones,
-    ),
+  listar: (busqueda?: string, opciones?: RequestInit, modulo: ModuloApp = MODULO_DEPORTIVO) => {
+    const parametros = new URLSearchParams()
+    if (busqueda) parametros.set('busqueda', busqueda)
+    parametros.set('modulo', modulo)
+    return api.get<AtletaDto[]>(`/api/atletas?${parametros}`, opciones)
+  },
 
   listarConFiltros: (
-    filtros: { busqueda?: string; incluirInactivos?: boolean },
+    filtros: { busqueda?: string; incluirInactivos?: boolean; modulo?: ModuloApp },
     opciones?: RequestInit,
   ) => {
     const parametros = new URLSearchParams()
     if (filtros.busqueda) parametros.set('busqueda', filtros.busqueda)
     if (filtros.incluirInactivos) parametros.set('incluirInactivos', 'true')
-    const consulta = parametros.toString()
-    return api.get<AtletaDto[]>(`/api/atletas${consulta ? `?${consulta}` : ''}`, opciones)
+    parametros.set('modulo', filtros.modulo ?? MODULO_DEPORTIVO)
+    return api.get<AtletaDto[]>(`/api/atletas?${parametros}`, opciones)
   },
 
   obtener: (id: number, opciones?: RequestInit) =>

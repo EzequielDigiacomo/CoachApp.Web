@@ -12,7 +12,12 @@ import {
 } from '../componentes/FormularioAnotacion'
 import { NombreAtleta, textoAtleta } from '../componentes/NombreAtleta'
 import { TextoConEnlaces } from '../componentes/TextoConEnlaces'
-import type { AnotacionDto, AtletaDto, GuardarAnotacionRequest } from '../tipos/api'
+import {
+  MODULO_DEPORTIVO,
+  type AnotacionDto,
+  type AtletaDto,
+  type GuardarAnotacionRequest,
+} from '../tipos/api'
 import { MarcoPagina } from '../ui/MarcoPagina'
 
 /**
@@ -78,7 +83,7 @@ export function AnotacionesPage() {
   // La lista de atletas solo hace falta para filtrar y para elegir el dueño.
   useEffect(() => {
     void atletasApi
-      .listar()
+      .listar(undefined, undefined, MODULO_DEPORTIVO)
       .then(setAtletas)
       .catch(() => setAtletas([]))
   }, [])
