@@ -1,5 +1,6 @@
 import { Block, Button, List, ListInput, ListItem, Preloader } from 'konsta/react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { ApiError } from '../api/cliente'
 import { personalizadoApi } from '../api/personalizado'
 import type { MiPlanPersonalizadoDto, PlanEjercicioDto, RegistroCargaDto } from '../tipos/api'
@@ -14,11 +15,13 @@ function hoyIso(): string {
 }
 
 export function MiPlanPersonalizadoPage() {
+  const [params] = useSearchParams()
+  const fechaInicial = params.get('fecha')?.slice(0, 10) || hoyIso()
   const [plan, setPlan] = useState<MiPlanPersonalizadoDto | null>(null)
   const [cargas, setCargas] = useState<RegistroCargaDto[]>([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [fecha, setFecha] = useState(hoyIso())
+  const [fecha, setFecha] = useState(fechaInicial)
   const [editando, setEditando] = useState<PlanEjercicioDto | null>(null)
   const [serie, setSerie] = useState('1')
   const [kg, setKg] = useState('')
@@ -48,6 +51,13 @@ export function MiPlanPersonalizadoPage() {
   useEffect(() => {
     void cargar()
   }, [cargar])
+
+  useEffect(() => {
+    const desdeUrl = params.get('fecha')?.slice(0, 10)
+    if (desdeUrl) {
+      setFecha(desdeUrl)
+    }
+  }, [params])
 
   const cargasPorEjercicio = useMemo(() => {
     const mapa = new Map<number, RegistroCargaDto[]>()

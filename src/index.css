@@ -19,6 +19,24 @@
   }
 }
 
+/* Shell: sidebar fija en web, drawer en móvil */
+.coach-shell {
+  display: flex;
+  min-height: 100%;
+  width: 100%;
+}
+
+.coach-sidebar {
+  display: none;
+}
+
+.coach-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
 /* Contenido bajo la Navbar del Layout Konsta: centrado con márgenes laterales */
 .coach-contenido {
   width: 100%;
@@ -31,6 +49,54 @@
 .coach-contenido .dashboard {
   max-width: 960px;
   margin-inline: auto;
+}
+
+@media (min-width: 768px) {
+  .coach-sidebar {
+    display: flex;
+    flex-direction: column;
+    width: 260px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    height: 100dvh;
+    overflow: auto;
+    padding: 12px 8px 16px;
+    box-sizing: border-box;
+    background: var(--superficie);
+    border-right: 1px solid var(--borde);
+    z-index: 20;
+  }
+
+  .coach-sidebar-marca {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px 4px;
+  }
+
+  .coach-sidebar-titulo {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .coach-sidebar-sub {
+    font-size: 12px;
+    color: var(--texto-suave);
+  }
+
+  .coach-contenido {
+    max-width: 1000px;
+  }
+}
+
+[data-tema='oscuro'] .coach-sidebar {
+  background: var(--superficie);
+  border-right-color: var(--borde);
+  box-shadow: inset -1px 0 0 color-mix(in srgb, #fff 4%, transparent);
 }
 
 /* ListInput de Konsta: no aplicar el reset de forms legacy */
@@ -46,6 +112,20 @@
   border-radius: 0 !important;
   box-shadow: none !important;
   color: inherit !important;
+}
+
+/* Formulario alumno/atleta en grilla (sin bordes del reset legacy) */
+.campo-persona {
+  border: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: var(--texto) !important;
+  font: inherit;
+  width: 100%;
+  outline: none;
+  min-height: 1.4em;
 }
 
 :root,
@@ -67,21 +147,21 @@
 }
 
 [data-tema='oscuro'] {
-  /* Fondo más negro; superficies más claras para separar cards del fondo */
-  --fondo: #070a0e;
-  --superficie: #1c2530;
-  --superficie-alta: #273341;
-  --borde: #3d4b5c;
-  --texto: #f3f6fa;
-  --texto-suave: #b6c0ce;
+  /* Paleta unificada en azul oscuro (sin negro puro). */
+  --fondo: #0b1730;
+  --superficie: #122448;
+  --superficie-alta: #1a3260;
+  --borde: #2d4a7a;
+  --texto: #e8f0ff;
+  --texto-suave: #9bb4d8;
   --acento: #5b9cff;
   --acento-hover: #7eb0ff;
-  --acento-suave: #243958;
+  --acento-suave: #1a355f;
   --error: #f87171;
   --exito: #34d399;
   --radio: 8px;
-  --sombra: rgb(0 0 0 / 65%);
-  --overlay: rgb(0 0 0 / 70%);
+  --sombra: rgb(6 18 48 / 55%);
+  --overlay: rgb(5 14 36 / 72%);
   color-scheme: dark;
 }
 
@@ -142,15 +222,40 @@
 [data-tema='oscuro'] .k-list.bg-ios-dark-surface-1,
 [data-tema='oscuro'] .k-block.bg-ios-dark-surface-1 {
   border-color: var(--borde);
+  background-color: var(--superficie-alta) !important;
 }
 
-/* Konsta Popup en oscuro: evita bg-black que se funde con el fondo. */
+/* Konsta / Tailwind dark: reemplazar negros por azul oscuro del tema. */
+[data-tema='oscuro'] .k-page,
+[data-tema='oscuro'] .dark\:bg-black,
+[data-tema='oscuro'] .bg-black,
+[data-tema='oscuro'] .dark\:bg-ios-dark-surface,
+[data-tema='oscuro'] .bg-ios-dark-surface {
+  background-color: var(--fondo) !important;
+}
+
+[data-tema='oscuro'] .dark\:bg-ios-dark-surface-1,
+[data-tema='oscuro'] .bg-ios-dark-surface-1,
+[data-tema='oscuro'] .k-list.bg-ios-dark-surface-1,
+[data-tema='oscuro'] .k-block.bg-ios-dark-surface-1,
+[data-tema='oscuro'] .k-panel,
+[data-tema='oscuro'] .dark\:bg-ios-dark-glass {
+  background-color: var(--superficie) !important;
+}
+
+[data-tema='oscuro'] .k-navbar,
+[data-tema='oscuro'] .dark\:from-ios-dark-surface\/50 {
+  --tw-gradient-from: color-mix(in srgb, var(--superficie) 85%, transparent) !important;
+  background-color: color-mix(in srgb, var(--superficie) 92%, transparent);
+}
+
+/* Konsta Popup en oscuro. */
 [data-tema='oscuro'] .k-popup {
   background-color: var(--superficie) !important;
   border: 1px solid var(--borde);
   box-shadow:
     0 1px 0 color-mix(in srgb, #fff 8%, transparent),
-    0 16px 48px rgb(0 0 0 / 55%);
+    0 16px 48px rgb(6 18 48 / 55%);
 }
 
 [data-tema='oscuro'] .k-popup .k-page {

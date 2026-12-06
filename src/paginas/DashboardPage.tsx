@@ -145,8 +145,8 @@ export function DashboardPage() {
             },
             {
               to: '/atletas',
-              titulo: 'Atletas',
-              descripcion: 'Clientes y fichas.',
+              titulo: 'Alumnos',
+              descripcion: 'Fichas y altas del gym.',
               icono: 'atletas',
             },
             {
@@ -163,6 +163,12 @@ export function DashboardPage() {
               descripcion: 'Tu rutina y cargas de kg.',
               icono: 'planes',
               enfasis: true,
+            },
+            {
+              to: '/personalizado/calendario',
+              titulo: 'Calendario',
+              descripcion: 'Días en que te toca entrenar.',
+              icono: 'planes',
             },
           ],
     [staff],

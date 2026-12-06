@@ -1,5 +1,7 @@
 import { api } from './cliente'
 import type {
+  AgendaEntrenamientoDto,
+  AgendaFechasDto,
   EjercicioCatalogoDto,
   GrupoMuscularDto,
   MiPlanPersonalizadoDto,
@@ -114,4 +116,19 @@ export const personalizadoApi = {
     kg: number
     reps?: number | null
   }) => api.post<RegistroCargaDto>('/api/personalizado/cargas', body),
+
+  obtenerAgenda: (atletaId: number, signal?: AbortSignal) =>
+    api.get<AgendaEntrenamientoDto>(`/api/personalizado/agenda/${atletaId}`, { signal }),
+
+  guardarAgenda: (
+    atletaId: number,
+    body: { diasSemana: number[]; fechasExtra: string[]; fechasExcluidas: string[] },
+  ) => api.put<AgendaEntrenamientoDto>(`/api/personalizado/agenda/${atletaId}`, body),
+
+  miAgenda: (params: { desde: string; hasta: string; signal?: AbortSignal }) => {
+    const qs = new URLSearchParams({ desde: params.desde, hasta: params.hasta })
+    return api.get<AgendaFechasDto>(`/api/personalizado/agenda/mia?${qs}`, {
+      signal: params.signal,
+    })
+  },
 }

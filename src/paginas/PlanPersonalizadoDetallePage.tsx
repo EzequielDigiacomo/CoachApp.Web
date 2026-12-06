@@ -128,7 +128,7 @@ export function PlanPersonalizadoDetallePage() {
   async function asignar() {
     const idAtleta = Number(atletaId)
     if (!Number.isFinite(idAtleta)) {
-      setError('Elegí un atleta.')
+      setError('Elegí un alumno.')
       return
     }
     setOcupado(true)
@@ -557,10 +557,10 @@ export function PlanPersonalizadoDetallePage() {
       )}
 
       <Block strong inset className="space-y-3">
-        <h3 className="text-[15px] font-semibold">Asignar a atleta</h3>
+        <h3 className="text-[15px] font-semibold">Asignar a alumno</h3>
         <List strong inset>
           <ListInput
-            label="Atleta"
+            label="Alumno"
             type="select"
             value={atletaId}
             onChange={(e) => setAtletaId((e.target as HTMLSelectElement).value)}

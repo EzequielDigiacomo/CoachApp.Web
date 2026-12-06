@@ -24,6 +24,15 @@ const ColoresAtletasPage = lazy(() =>
 const AtletaHistorialPage = lazy(() =>
   import('./paginas/AtletaHistorialPage').then((m) => ({ default: m.AtletaHistorialPage })),
 )
+const CuestionarioAlumnoPage = lazy(() =>
+  import('./paginas/CuestionarioAlumnoPage').then((m) => ({ default: m.CuestionarioAlumnoPage })),
+)
+const AlumnoSeguimientoPage = lazy(() =>
+  import('./paginas/AlumnoSeguimientoPage').then((m) => ({ default: m.AlumnoSeguimientoPage })),
+)
+const CalendarioAlumnoPage = lazy(() =>
+  import('./paginas/CalendarioAlumnoPage').then((m) => ({ default: m.CalendarioAlumnoPage })),
+)
 const ControlesPage = lazy(() =>
   import('./paginas/ControlesPage').then((m) => ({ default: m.ControlesPage })),
 )
@@ -118,6 +127,32 @@ export default function App() {
                     <RutaModulo modulo={MODULO_DEPORTIVO}>
                       <RutaStaff>
                         <ColoresAtletasPage />
+                      </RutaStaff>
+                    </RutaModulo>
+                  </Pagina>
+                }
+              />
+
+              <Route
+                path="/atletas/:id/cuestionario"
+                element={
+                  <Pagina>
+                    <RutaModulo modulo={MODULO_PERSONALIZADO}>
+                      <RutaStaff>
+                        <CuestionarioAlumnoPage />
+                      </RutaStaff>
+                    </RutaModulo>
+                  </Pagina>
+                }
+              />
+
+              <Route
+                path="/atletas/:id/seguimiento"
+                element={
+                  <Pagina>
+                    <RutaModulo modulo={MODULO_PERSONALIZADO}>
+                      <RutaStaff>
+                        <AlumnoSeguimientoPage />
                       </RutaStaff>
                     </RutaModulo>
                   </Pagina>
@@ -303,6 +338,17 @@ export default function App() {
                   <Pagina>
                     <RutaModulo modulo={MODULO_PERSONALIZADO}>
                       <MiPlanPersonalizadoPage />
+                    </RutaModulo>
+                  </Pagina>
+                }
+              />
+
+              <Route
+                path="/personalizado/calendario"
+                element={
+                  <Pagina>
+                    <RutaModulo modulo={MODULO_PERSONALIZADO}>
+                      <CalendarioAlumnoPage />
                     </RutaModulo>
                   </Pagina>
                 }

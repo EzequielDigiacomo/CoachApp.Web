@@ -52,7 +52,39 @@ function IconoSalir() {
   )
 }
 
-/** Marco Konsta: Navbar + panel lateral de navegación. */
+function Navegacion({
+  visibles,
+  pathname,
+  onNavegar,
+}: {
+  visibles: ItemNav[]
+  pathname: string
+  onNavegar?: () => void
+}) {
+  return (
+    <List strong inset>
+      {visibles.map((item) => {
+        const activo =
+          item.to === '/' ? pathname === '/' : pathname.startsWith(item.to)
+        return (
+          <ListItem
+            key={item.to}
+            title={item.label}
+            link
+            linkComponent={linkRouter(RouterLink)}
+            linkProps={{
+              to: item.to,
+              onClick: onNavegar,
+            }}
+            className={activo ? 'k-color-brand-primary' : undefined}
+          />
+        )
+      })}
+    </List>
+  )
+}
+
+/** Marco Konsta: Navbar + panel lateral (fijo en web, drawer en móvil). */
 export function Layout({ children }: { children: React.ReactNode }) {
   const { sesion, cerrarSesion, moduloActivo: moduloSesion } = useAuth()
   const staff = esStaff(sesion?.usuario.rol)
@@ -68,7 +100,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
     { to: '/', label: 'Inicio' },
     { to: '/entrenamientos', label: 'Entrenamientos', modulo: MODULO_DEPORTIVO },
     { to: '/controles', label: 'Controles', modulo: MODULO_DEPORTIVO },
-    { to: '/atletas', label: 'Atletas', staff: true },
+    {
+      to: '/atletas',
+      label: moduloActivo === MODULO_PERSONALIZADO ? 'Alumnos' : 'Atletas',
+      staff: true,
+    },
     { to: '/colores', label: 'Colores atletas', staff: true, modulo: MODULO_DEPORTIVO },
     { to: '/equipos', label: 'K2 / K4', staff: true, modulo: MODULO_DEPORTIVO },
     { to: '/anotaciones', label: 'Anotaciones', staff: true, modulo: MODULO_DEPORTIVO },
@@ -92,6 +128,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
       label: 'Mi plan',
       modulo: MODULO_PERSONALIZADO,
     },
+    {
+      to: '/personalizado/calendario',
+      label: 'Calendario',
+      modulo: MODULO_PERSONALIZADO,
+    },
   ]
 
   useEffect(() => {
@@ -112,7 +153,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('coachapp:garmin', alVincular)
   }, [staff, moduloActivo])
 
-  // Cierra el menú al cambiar de ruta.
+  // Cierra el drawer móvil al cambiar de ruta.
   useEffect(() => {
     setMenuAbierto(false)
   }, [ubicacion.pathname])
@@ -126,99 +167,116 @@ export function Layout({ children }: { children: React.ReactNode }) {
     (item) =>
       (!item.staff || staff) &&
       (item.modulo == null || item.modulo === moduloActivo) &&
-      !(item.to === '/personalizado/mi-plan' && staff),
+      !(item.to === '/personalizado/mi-plan' && staff) &&
+      !(item.to === '/personalizado/calendario' && staff),
+  )
+
+  const bloqueUsuario = (
+    <Block strong inset className="!my-3">
+      <div className="text-[15px] font-semibold">
+        {sesion?.usuario.nombre} {sesion?.usuario.apellido}
+      </div>
+      <div className="text-[13px] opacity-60">{sesion?.usuario.rol}</div>
+      <div className="text-[12px] opacity-50 mt-0.5">{etiquetaModulo(moduloActivo)}</div>
+      {staff && garmin.vinculada && (
+        <div className="text-[13px] text-primary mt-1">
+          Garmin{garmin.nombre ? `: ${garmin.nombre}` : ''}
+        </div>
+      )}
+    </Block>
   )
 
   return (
     <Page>
-      <Navbar
-        title={sesion?.usuario.rol ?? 'CoachApp'}
-        subtitle={etiquetaModulo(moduloActivo)}
-        left={
-          <div className="flex items-center gap-0.5 pl-1">
-            <NavbarLink onClick={() => setMenuAbierto(true)}>Menú</NavbarLink>
-            <NavbarLink
-              onClick={() => navegar('/')}
-              aria-label="Ir al inicio"
-              title="Inicio"
-            >
-              <img
-                src="/favicon.svg"
-                width={20}
-                height={20}
-                alt=""
-                className="block rounded-[5px]"
-              />
-            </NavbarLink>
+      <div className="coach-shell">
+        <aside className="coach-sidebar" aria-label="Menú principal">
+          <div className="coach-sidebar-marca">
+            <img src="/favicon.svg" width={22} height={22} alt="" className="rounded-[5px]" />
+            <div>
+              <div className="coach-sidebar-titulo">CoachApp</div>
+              <div className="coach-sidebar-sub">{sesion?.usuario.rol}</div>
+            </div>
           </div>
-        }
-        right={
-          <div className="flex items-center gap-0.5 pr-1">
-            {staff && moduloActivo === MODULO_DEPORTIVO && !garmin.vinculada && (
-              <NavbarLink
-                onClick={() => setVinculando(true)}
-                aria-label="Vincular Garmin"
-                title="Vincular Garmin"
-                className="max-[410px]:hidden"
-              >
-                Garmin
-              </NavbarLink>
-            )}
-            <BotonTema />
-            <NavbarLink onClick={salir} aria-label="Salir" title="Salir">
-              <IconoSalir />
-            </NavbarLink>
-          </div>
-        }
-      />
+          {bloqueUsuario}
+          <Navegacion visibles={visibles} pathname={ubicacion.pathname} />
+          <BlockFooter className="!mt-auto">CoachApp</BlockFooter>
+        </aside>
 
-      <Panel
-        side="left"
-        opened={menuAbierto}
-        onBackdropClick={() => setMenuAbierto(false)}
-        floating
-      >
-        <Page>
+        <div className="coach-main">
           <Navbar
-            title="Menú"
+            title={sesion?.usuario.rol ?? 'CoachApp'}
+            subtitle={etiquetaModulo(moduloActivo)}
+            left={
+              <div className="flex items-center gap-0.5 pl-1">
+                <NavbarLink
+                  onClick={() => setMenuAbierto(true)}
+                  className="md:hidden"
+                >
+                  Menú
+                </NavbarLink>
+                <NavbarLink
+                  onClick={() => navegar('/')}
+                  aria-label="Ir al inicio"
+                  title="Inicio"
+                >
+                  <img
+                    src="/favicon.svg"
+                    width={20}
+                    height={20}
+                    alt=""
+                    className="block rounded-[5px]"
+                  />
+                </NavbarLink>
+              </div>
+            }
             right={
-              <NavbarLink onClick={() => setMenuAbierto(false)}>Cerrar</NavbarLink>
+              <div className="flex items-center gap-0.5 pr-1">
+                {staff && moduloActivo === MODULO_DEPORTIVO && !garmin.vinculada && (
+                  <NavbarLink
+                    onClick={() => setVinculando(true)}
+                    aria-label="Vincular Garmin"
+                    title="Vincular Garmin"
+                    className="max-[410px]:hidden"
+                  >
+                    Garmin
+                  </NavbarLink>
+                )}
+                <BotonTema />
+                <NavbarLink onClick={salir} aria-label="Salir" title="Salir">
+                  <IconoSalir />
+                </NavbarLink>
+              </div>
             }
           />
-          <Block strong inset className="!my-3">
-            <div className="text-[15px] font-semibold">
-              {sesion?.usuario.nombre} {sesion?.usuario.apellido}
-            </div>
-            <div className="text-[13px] opacity-60">{sesion?.usuario.rol}</div>
-            {staff && garmin.vinculada && (
-              <div className="text-[13px] text-primary mt-1">
-                Garmin{garmin.nombre ? `: ${garmin.nombre}` : ''}
-              </div>
-            )}
-          </Block>
-          <List strong inset>
-            {visibles.map((item) => {
-              const activo =
-                item.to === '/'
-                  ? ubicacion.pathname === '/'
-                  : ubicacion.pathname.startsWith(item.to)
-              return (
-                <ListItem
-                  key={item.to}
-                  title={item.label}
-                  link
-                  linkComponent={linkRouter(RouterLink)}
-                  linkProps={{ to: item.to }}
-                  className={activo ? 'k-color-brand-primary' : undefined}
-                />
-              )
-            })}
-          </List>
-          <BlockFooter>CoachApp · Konsta UI</BlockFooter>
-        </Page>
-      </Panel>
 
-      <div className="coach-contenido">{children}</div>
+          {/* Drawer solo para móvil / pantallas chicas */}
+          <Panel
+            side="left"
+            opened={menuAbierto}
+            onBackdropClick={() => setMenuAbierto(false)}
+            floating
+            className="md:!hidden"
+          >
+            <Page>
+              <Navbar
+                title="Menú"
+                right={
+                  <NavbarLink onClick={() => setMenuAbierto(false)}>Cerrar</NavbarLink>
+                }
+              />
+              {bloqueUsuario}
+              <Navegacion
+                visibles={visibles}
+                pathname={ubicacion.pathname}
+                onNavegar={() => setMenuAbierto(false)}
+              />
+              <BlockFooter>CoachApp · Konsta UI</BlockFooter>
+            </Page>
+          </Panel>
+
+          <div className="coach-contenido">{children}</div>
+        </div>
+      </div>
 
       {vinculando && (
         <ModalVincularGarmin

@@ -64,6 +64,9 @@ export interface AtletaDto {
   modulo?: ModuloApp
   activo: boolean
   fechaAlta: string
+  /** JSON del cuestionario de ingreso (módulo personalizado). */
+  cuestionarioJson?: string | null
+  cuestionarioCompleto?: boolean
 }
 
 export interface CrearAtletaRequest {
@@ -76,6 +79,8 @@ export interface CrearAtletaRequest {
   telefono?: string | null
   /** Módulo al que pertenece el alta. */
   modulo?: ModuloApp
+  /** Fecha de alta en el sistema (YYYY-MM-DD). */
+  fechaAlta?: string | null
 }
 
 /* ---------- Entrenamientos ---------- */
@@ -635,12 +640,26 @@ export interface GrupoMuscularDto {
 export interface RegistroCargaDto {
   id: number
   planEjercicioId: number
+  /** Nombre del ejercicio (puede faltar en APIs viejas). */
+  nombreEjercicio?: string
   atletaId: number
   fecha: string
   serie: number
   kg: number
   reps: number | null
   fechaRegistro: string
+}
+
+export interface AgendaEntrenamientoDto {
+  atletaId: number
+  /** 0=dom … 6=sáb */
+  diasSemana: number[]
+  fechasExtra: string[]
+  fechasExcluidas: string[]
+}
+
+export interface AgendaFechasDto {
+  fechas: string[]
 }
 
 export interface NotaAtletaDto {
