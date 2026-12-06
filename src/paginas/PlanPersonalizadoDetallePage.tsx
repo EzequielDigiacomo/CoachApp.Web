@@ -19,6 +19,40 @@ import type {
 import { Modal } from '../componentes/Modal'
 import { MarcoPagina } from '../ui/MarcoPagina'
 
+const ETIQUETAS_GRUPO_ES: Record<string, string> = {
+  chest: 'Pecho',
+  back: 'Espalda',
+  shoulders: 'Hombros',
+  'upper arms': 'Brazos',
+  'lower arms': 'Antebrazos',
+  forearms: 'Antebrazos',
+  'upper legs': 'Piernas',
+  'lower legs': 'Pantorrillas',
+  calves: 'Pantorrillas',
+  waist: 'Abdomen',
+  abs: 'Abdomen',
+  'abdomen / cintura': 'Abdomen',
+  cardio: 'Cardio',
+  neck: 'Cuello',
+  biceps: 'Bíceps',
+  triceps: 'Tríceps',
+  quadriceps: 'Cuádriceps',
+  hamstrings: 'Isquiotibiales',
+  thighs: 'Muslos',
+  hips: 'Caderas',
+  glutes: 'Glúteos',
+  face: 'Cara',
+  feet: 'Pies',
+  hands: 'Manos',
+  'full body': 'Cuerpo completo',
+  fullbody: 'Cuerpo completo',
+}
+
+function etiquetaGrupoEs(id: string, nombre: string): string {
+  const clave = id.trim().toLowerCase()
+  return ETIQUETAS_GRUPO_ES[clave] ?? ETIQUETAS_GRUPO_ES[nombre.trim().toLowerCase()] ?? nombre
+}
+
 export function PlanPersonalizadoDetallePage() {
   const { id } = useParams()
   const planId = Number(id)
@@ -330,18 +364,27 @@ export function PlanPersonalizadoDetallePage() {
               Sin grupos. Arrancá la API en Visual Studio y volvé a abrir “+ Ejercicio”.
             </p>
           )}
-          <div className="flex flex-wrap gap-2">
-            {grupos.map((g) => (
-              <Button
-                key={g.id}
-                small
-                tonal={grupoActivo !== g.id}
-                onClick={() => void cargarPorGrupo(g.id)}
-                disabled={ocupado}
-              >
-                {g.nombre}
-              </Button>
-            ))}
+          <div className="grid grid-cols-3 gap-1.5">
+            {grupos.map((g) => {
+              const activo = grupoActivo === g.id
+              return (
+                <button
+                  key={g.id}
+                  type="button"
+                  disabled={ocupado}
+                  onClick={() => void cargarPorGrupo(g.id)}
+                  className={[
+                    'rounded-lg px-1.5 py-2 text-[11px] leading-tight text-center transition-colors',
+                    'border border-[var(--borde)] disabled:opacity-50',
+                    activo
+                      ? 'bg-[var(--acento)] text-white border-transparent'
+                      : 'bg-[var(--superficie)] text-[var(--texto)]',
+                  ].join(' ')}
+                >
+                  {etiquetaGrupoEs(g.id, g.nombre)}
+                </button>
+              )
+            })}
           </div>
 
           <List strong inset>
