@@ -205,8 +205,8 @@ export function CuentasPage() {
             }
           />
           {cuentaAbierta && (
-            <>
-              <BlockTitle>
+            <div className="mx-auto w-full max-w-sm px-3">
+              <BlockTitle className="!px-0">
                 <NombreAtleta
                   nombre={textoAtleta(cuentaAbierta.apellido, cuentaAbierta.nombre)}
                   color={cuentaAbierta.color}
@@ -218,7 +218,7 @@ export function CuentasPage() {
                   void guardar(cuentaAbierta)
                 }}
               >
-                <List strong inset>
+                <List strong inset className="!mx-0">
                   <ListInput
                     label="Usuario"
                     type="text"
@@ -272,12 +272,12 @@ export function CuentasPage() {
                 </List>
 
                 {error && (
-                  <Block className="!mt-0">
+                  <Block className="!mt-2 !px-0">
                     <p className="text-red-500">{error}</p>
                   </Block>
                 )}
 
-                <Block className="flex gap-2 justify-end !mt-0">
+                <Block className="flex gap-2 justify-end !mt-4 !px-0">
                   <Button type="button" inline rounded clear onClick={() => setAbierta(null)}>
                     Cancelar
                   </Button>
@@ -286,7 +286,7 @@ export function CuentasPage() {
                   </Button>
                 </Block>
               </form>
-            </>
+            </div>
           )}
         </Page>
       </Popup>

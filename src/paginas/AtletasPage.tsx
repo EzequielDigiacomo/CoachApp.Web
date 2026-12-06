@@ -271,8 +271,8 @@ export function AtletasPage() {
             }
           />
           {enEdicion && (
-            <>
-              <BlockTitle>
+            <div className="mx-auto w-full max-w-sm px-3">
+              <BlockTitle className="!px-0">
                 <NombreAtleta
                   nombre={textoAtleta(enEdicion.apellido, enEdicion.nombre)}
                   color={enEdicion.color}
@@ -284,7 +284,7 @@ export function AtletasPage() {
                 onGuardado={guardado}
                 onCancelar={() => setEnEdicion(null)}
               />
-            </>
+            </div>
           )}
         </Page>
       </Popup>
@@ -339,8 +339,8 @@ function FormularioAtleta({ atleta, modulo, onGuardado, onCancelar }: PropsFormu
   }
 
   return (
-    <form onSubmit={guardar}>
-      <List strong inset>
+    <form onSubmit={guardar} className="mx-auto w-full max-w-sm px-3">
+      <List strong inset className="!mx-0">
         <ListInput label="Nombre" type="text" value={datos.nombre} onChange={campo('nombre')} required />
         <ListInput
           label="Apellido"
@@ -373,12 +373,12 @@ function FormularioAtleta({ atleta, modulo, onGuardado, onCancelar }: PropsFormu
       </List>
 
       {error && (
-        <Block className="!mt-0">
+        <Block className="!mt-2 !px-0">
           <p className="text-red-500">{error}</p>
         </Block>
       )}
 
-      <Block className="flex gap-2 justify-end !mt-0">
+      <Block className="flex gap-2 justify-end !mt-4 !px-0">
         <Button type="button" inline rounded clear onClick={onCancelar}>
           Cancelar
         </Button>
