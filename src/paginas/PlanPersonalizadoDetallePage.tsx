@@ -108,17 +108,44 @@ export function PlanPersonalizadoDetallePage() {
     void (async () => {
       try {
         const lista = await personalizadoApi.listarGrupos()
-        if (!cancelado) {
-          setGrupos(lista)
-          setError(null)
+        if (cancelado) {
+          return
+        }
+        setGrupos(lista)
+        setError(null)
+        const preferido =
+          lista.find((g) => g.id.toUpperCase() === 'CHEST') ?? lista[0]
+        if (preferido) {
+          setGrupoActivo(preferido.id)
+          setOcupado(true)
+          try {
+            const ejercicios = await personalizadoApi.buscarEjercicios({
+              grupo: preferido.id,
+            })
+            if (!cancelado) {
+              setResultados(ejercicios)
+            }
+          } catch (e) {
+            if (!cancelado) {
+              setResultados([])
+              setError(
+                e instanceof ApiError ? e.message : 'No se pudo cargar el catálogo.',
+              )
+            }
+          } finally {
+            if (!cancelado) {
+              setOcupado(false)
+            }
+          }
         }
       } catch (e) {
         if (!cancelado) {
           setGrupos([])
+          setResultados([])
           setError(
             e instanceof ApiError
               ? e.message
-              : 'No se pudieron cargar los grupos musculares.',
+              : 'No se pudieron cargar los grupos. ¿La API está corriendo?',
           )
         }
       }
@@ -141,6 +168,7 @@ export function PlanPersonalizadoDetallePage() {
         }),
       )
     } catch (e) {
+      setResultados([])
       setError(e instanceof ApiError ? e.message : 'No se pudo cargar el grupo.')
     } finally {
       setOcupado(false)
@@ -148,16 +176,22 @@ export function PlanPersonalizadoDetallePage() {
   }
 
   async function buscarEjercicios() {
+    const q = busqueda.trim()
+    if (!q && !grupoActivo) {
+      setError('Elegí un grupo o escribí un nombre para buscar.')
+      return
+    }
     setOcupado(true)
     setError(null)
     try {
       setResultados(
         await personalizadoApi.buscarEjercicios({
-          q: busqueda,
+          q: q || undefined,
           grupo: grupoActivo ?? undefined,
         }),
       )
     } catch (e) {
+      setResultados([])
       setError(e instanceof ApiError ? e.message : 'No se pudo buscar ejercicios.')
     } finally {
       setOcupado(false)
@@ -288,7 +322,14 @@ export function PlanPersonalizadoDetallePage() {
         <Block strong inset className="space-y-3">
           <h3 className="text-[15px] font-semibold">Agregar ejercicio</h3>
 
+          {error && <p className="error">{error}</p>}
+
           <p className="sutil text-[13px]">Grupo muscular</p>
+          {grupos.length === 0 && !ocupado && (
+            <p className="sutil text-[13px]">
+              Sin grupos. Arrancá la API en Visual Studio y volvé a abrir “+ Ejercicio”.
+            </p>
+          )}
           <div className="flex flex-wrap gap-2">
             {grupos.map((g) => (
               <Button
@@ -305,7 +346,7 @@ export function PlanPersonalizadoDetallePage() {
 
           <List strong inset>
             <ListInput
-              label="Buscar en catálogo (ExerciseDB)"
+              label="Buscar en catálogo (GIF)"
               type="text"
               placeholder="bench press…"
               value={busqueda}
@@ -426,7 +467,7 @@ export function PlanPersonalizadoDetallePage() {
             ))}
           </div>
 
-          {preview && (preview.videoUrl || preview.imagenUrl) && (
+          {preview?.imagenUrl && (
             <Modal
               titulo={preview.nombre}
               subtitulo={[preview.categoria, preview.musculos, preview.equipamiento]
@@ -436,25 +477,13 @@ export function PlanPersonalizadoDetallePage() {
               onCerrar={() => setPreview(null)}
             >
               <div className="flex flex-col items-center gap-3 p-2">
-                {preview.videoUrl ? (
-                  <video
-                    key={preview.videoUrl}
-                    src={preview.videoUrl}
-                    controls
-                    autoPlay
-                    muted
-                    playsInline
-                    loop
-                    className="max-h-[70vh] w-full max-w-lg rounded-lg bg-black/30"
-                  />
-                ) : (
-                  <img
-                    src={preview.imagenUrl!}
-                    alt={preview.nombre}
-                    className="max-h-[70vh] w-full max-w-lg rounded-lg object-contain bg-black/20"
-                    referrerPolicy="no-referrer"
-                  />
-                )}
+                <img
+                  key={preview.imagenUrl}
+                  src={preview.imagenUrl}
+                  alt={preview.nombre}
+                  className="max-h-[70vh] w-full max-w-lg rounded-lg object-contain bg-black/20"
+                  referrerPolicy="no-referrer"
+                />
                 <Button
                   rounded
                   onClick={() => {
